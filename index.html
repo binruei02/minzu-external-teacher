@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外聘講師領據系統</title>
+<meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅與補充保費，即時產生 A4 領據預覽可列印。類似學校出納的鐘點費請領表單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#24507e;--ink:#fff;--mute:#a9c3dd;--sky:#8fd3ff;--pink:#ff5c8a;--field:#0b2a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+header h1{font:300 clamp(32px,5vw,52px)/1.05 "Hanken Grotesk","Noto Sans TC",sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:28px;max-width:1500px;margin:0 auto;align-items:start}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin-bottom:20px}
+h2{font:600 22px/1.2 "Hanken Grotesk","Noto Sans TC",sans-serif;margin:0 0 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-weight:400;font-size:14px;color:var(--mute)}
+h3{font-size:17px;margin:18px 0 8px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--sky);margin:0}
+input:focus-visible,select:focus-visible,button:focus-visible,.day:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.full{grid-column:1/-1}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+button.x{min-height:40px;width:40px;padding:0;color:var(--pink);border-color:transparent;font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opt{display:flex;gap:8px;align-items:center;min-height:36px;color:var(--ink);font-size:15px;margin:0}
+.wd{display:flex;gap:6px;flex-wrap:wrap}
+.wd label{margin:0}
+.wd input{position:absolute;opacity:0;pointer-events:none}
+.wd span{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);color:var(--ink);font-size:16px;cursor:pointer}
+.wd input:checked+span{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:700}
+.wd input:focus-visible+span{outline:3px solid var(--sky);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.warn{color:var(--pink)}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:14px}
+.mon h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mg b{font-size:12px;color:var(--mute);text-align:center;font-weight:400}
+.day{height:36px;border:0;border-radius:6px;font-size:14px;padding:0;min-height:0;background:transparent;color:#5d7fa3;cursor:default;position:relative}
+.day.on{background:var(--sky);color:#0a2540;font-weight:700;cursor:pointer}
+.day.off{background:transparent;color:var(--pink);cursor:pointer;box-shadow:inset 0 0 0 1px var(--pink)}
+.day.off::after{content:"";position:absolute;left:22%;right:22%;top:50%;border-top:1.5px solid var(--pink);transform:rotate(-30deg)}
+.day.hol{color:#ff9db6}
+.day.cand{cursor:pointer;color:var(--mute)}
+.day.cand:hover{box-shadow:inset 0 0 0 1px var(--sky)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.stat{display:flex;gap:28px;flex-wrap:wrap;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.stat div{font-size:14px;color:var(--mute)}
+.stat strong{display:block;font:300 34px/1.1 "Hanken Grotesk",sans-serif;color:var(--ink)}
+.stat .acc strong{color:var(--sky)}
+.skip{margin-top:12px;font-size:14px;color:var(--mute)}
+.skip span{display:inline-block;margin:2px 8px 2px 0;color:#ffb3c6}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;color:var(--mute);font-weight:400;text-align:left;padding:4px 6px}
+td{padding:4px 6px;vertical-align:middle}
+td input,td select{min-height:40px;padding:6px 8px}
+.tot{display:flex;justify-content:space-between;margin-top:10px;font-size:15px}
+.tot b{font-size:20px;font-weight:600}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--sky);min-height:36px;display:flex;align-items:center}
+.hl{list-style:none;padding:0;margin:8px 0;font-size:14px;max-height:260px;overflow:auto}
+.hl li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.sum div{background:var(--field);border-radius:10px;padding:12px}
+.sum span{display:block;font-size:13px;color:var(--mute)}
+.sum b{font:300 26px/1.2 "Hanken Grotesk",sans-serif}
+.sum .acc b{color:var(--sky)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{height:80px;border-radius:6px;display:block}
+/* paper */
+aside{position:sticky;top:16px}
+@media(max-width:1100px){aside{position:static}}
+.pv{background:#16395f;border-radius:14px;padding:16px}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pvbox{max-height:calc(100vh - 140px);overflow:auto;border-radius:6px}
+@media(max-width:1100px){.pvbox{max-height:none}}
+#paper{background:#fff;color:#111;font:13px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:28px 30px;color-scheme:light}
+#paper h1{font-size:20px;text-align:center;margin:0 0 4px;letter-spacing:2px}
+#paper .sub{text-align:center;margin:0 0 12px;font-size:12px;color:#444}
+#paper table{border-collapse:collapse;width:100%;margin:6px 0 10px}
+#paper th,#paper td{border:1px solid #333;padding:3px 6px;font-size:12px;color:#111;text-align:left}
+#paper th{background:#f0f0f0}
+#paper td.n,#paper th.n{text-align:right}
+#paper .big{font-size:14px;margin:8px 0}
+#paper .sig td{height:30px}
+#paper .stamp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #333;margin-top:12px}
+#paper .stamp div{border-right:1px solid #333;height:64px;padding:4px;font-size:12px}
+#paper .stamp div:last-child{border-right:0}
+#paper .att{page-break-before:always;break-before:page}
+#paper .att img{max-width:100%;margin:8px 0;display:block}
+#paper .ck{font-size:12px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ body{background:#fff}
+ header,main>div:first-child,.pvbar,#toast{display:none!important}
+ .wrap,.pv,.pvbox,aside{display:block;padding:0;margin:0;max-height:none;overflow:visible;background:#fff;position:static}
+ #paper{padding:0}
+}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>外聘講師領據系統</h1>
+<p>同一事由設定一段期間與上課時段，系統自動排除週末與學校假日；月曆上點任一天即可排除或加回。右側即時產生 A4 領據。</p>
+</header>
+<main class="band" style="padding-top:0">
+<div class="wrap">
+<div>
+<section>
+<h2>受領人與事由</h2>
+<div class="grid">
+<div><label for="school">學校名稱</label><input id="school"></div>
+<div><label for="payee">受領對象</label><input id="payee"></div>
+<div class="full"><label for="reason">受領事由（一張領據一個事由）</label><input id="reason"></div>
+<div><label for="rdate">領據日期</label><input id="rdate" type="date"></div>
+</div>
+<p class="note" id="sampleNote">目前為範例資料，直接改寫即可；按「清空重填」從空白開始。</p>
+</section>
+
+<section>
+<h2>設定時間區段 <small>自動排除週末與學校假日</small></h2>
+<div class="grid">
+<div><label for="gStart">開始日期</label><input id="gStart" type="date"></div>
+<div><label for="gEnd">結束日期</label><input id="gEnd" type="date"></div>
+<div><label for="gT1">上課開始</label><input id="gT1" type="time"></div>
+<div><label for="gT2">上課結束</label><input id="gT2" type="time"></div>
+<div><label for="gHrs">每次節數／時數</label><input id="gHrs" type="number" min="0" step="0.5" inputmode="decimal"></div>
+<div><label for="gRate">每節單價（元）</label><input id="gRate" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="full"><label>每週上課日</label><div class="wd" id="gWd"></div></div>
+</div>
+<div class="cal" id="cal"></div>
+<div class="legend">
+<span><i style="background:var(--sky)"></i>計入</span>
+<span><i style="box-shadow:inset 0 0 0 1.5px var(--pink)"></i>已排除（點一下加回）</span>
+<span><i style="box-shadow:inset 0 0 0 1px var(--mute)"></i>非上課日（點一下加入）</span>
+</div>
+<div class="stat">
+<div class="acc"><strong id="sCount">0</strong>計入次數</div>
+<div><strong id="sSkip">0</strong>排除次數</div>
+<div class="acc"><strong id="sSum">0</strong>鐘點費小計（元）</div>
+</div>
+<div class="skip" id="skipList"></div>
+<div class="row" style="margin-top:14px">
+<button class="go" id="apply" type="button">套用到支付明細</button>
+<button id="resetPick" type="button">還原自動排除</button>
+</div>
+<details>
+<summary>學校假日清單（可新增校慶補假、運動會補假等）</summary>
+<ul class="hl" id="holList"></ul>
+<div class="grid">
+<div><label for="hName">假日名稱</label><input id="hName" placeholder="例如：校慶補假"></div>
+<div><label for="hFrom">起</label><input id="hFrom" type="date"></div>
+<div><label for="hTo">迄（單日可留空）</label><input id="hTo" type="date"></div>
+<div style="align-self:end"><button id="hAdd" type="button" style="width:100%">新增假日</button></div>
+</div>
+<p class="note">內建 115 學年度行事曆：寒假 116/1/21–2/10、暑假自 116/7/1（結束日為預估），以及國定假日與補假。各校自訂假日請自行新增。</p>
+</details>
+</section>
+
+<section>
+<h2>支付明細 <small>可逐筆修改或手動新增</small></h2>
+<div class="scroll"><table id="payT"><thead><tr><th>日期</th><th>時間</th><th>節數</th><th>金額</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:8px"><button id="payAdd" type="button">＋ 手動新增一筆</button></div>
+<div class="tot"><span>支付合計</span><b id="payTot">0</b></div>
+</section>
+
+<section>
+<h2>所得稅與補充保費</h2>
+<h3 style="margin-top:0">所得稅</h3>
+<div class="row" id="taxOpt">
+<label class="opt"><input type="radio" name="tax" value="w">依法扣繳</label>
+<label class="opt"><input type="radio" name="tax" value="n">未達起扣標準，免扣繳但須申報</label>
+<label class="opt"><input type="radio" name="tax" value="x">非所得，不列入</label>
+</div>
+<div class="grid" style="margin-top:8px">
+<div><label for="taxRate">扣繳率（%）</label><input id="taxRate" type="number" min="0" step="0.1"></div>
+<div><label>扣繳金額（元）</label><input id="taxAmt" readonly></div>
+</div>
+<h3>二代健保補充保費（2.11%）</h3>
+<label class="opt"><input type="checkbox" id="nhiSelf">代扣受領人補充保費</label>
+<div id="nhiWhy" class="row" style="margin-left:28px">
+<label class="opt"><input type="radio" name="why" value="ins">已在本校投保，免扣</label>
+<label class="opt"><input type="radio" name="why" value="low">單次給付未達基本工資，免扣</label>
+</div>
+<p class="note" id="nhiHint"></p>
+<label class="opt" style="margin-top:6px"><input type="checkbox" id="nhiOrg">機關負擔補充保費 2.11%</label>
+</section>
+
+<section>
+<h2>交通費 <small>覈實填報</small></h2>
+<div class="scroll"><table id="trT"><thead><tr><th>日期</th><th>交通工具</th><th>起訖地點</th><th>金額</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:8px"><button id="trAdd" type="button">＋ 新增交通費</button><button id="trEach" type="button">每個上課日各一筆</button></div>
+<p class="note">開車或騎車請上傳 Google 地圖路線截圖（於下方附件）。</p>
+<div class="tot"><span>交通費合計</span><b id="trTot">0</b></div>
+</section>
+
+<section>
+<h2>住宿費 <small>每晚一筆，請附發票或收據</small></h2>
+<div class="scroll"><table id="loT"><thead><tr><th>住宿日期</th><th>金額</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:8px"><button id="loAdd" type="button">＋ 新增住宿</button></div>
+<div class="tot"><span>住宿費合計</span><b id="loTot">0</b></div>
+</section>
+
+<section>
+<h2>總計</h2>
+<div class="sum" id="sum"></div>
+<h3>附件（存摺封面、交通截圖、收據）</h3>
+<input id="files" type="file" accept="image/*" multiple>
+<div class="thumbs" id="thumbs"></div>
+<p class="note">附件不會保存在瀏覽器中，重新開啟頁面需再上傳。</p>
+<div class="row" style="margin-top:16px"><button id="clear" type="button">清空重填</button></div>
+</section>
+</div>
+
+<aside>
+<div class="pv">
+<div class="pvbar"><strong>A4 領據預覽</strong><button class="go" id="print" type="button">列印領據</button></div>
+<div class="pvbox"><div id="paper"></div></div>
+</div>
+</aside>
+</div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const WD='日一二三四五六';
+const roc=s=>{if(!s)return'';const d=parse(s);return`${d.getFullYear()-1911}/${pad(d.getMonth()+1)}/${pad(d.getDate())}（${WD[d.getDay()]}）`};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+
+// 115 學年度 學校假日（僅列平日；週末自動排除）
+const BASE_HOL=[
+['暑假','2026-07-01','2026-08-30'],
+['中秋節','2026-09-25'],['教師節','2026-09-28'],['國慶日補假','2026-10-09'],
+['光復節補假','2026-10-26'],['行憲紀念日','2026-12-25'],['元旦','2027-01-01'],
+['寒假（含春節）','2027-01-21','2027-02-10'],['和平紀念日補假','2027-03-01'],
+['清明節','2027-04-05'],['兒童節補假','2027-04-06'],['勞動節補假','2027-04-30'],
+['端午節','2027-06-09'],['暑假（結束日預估）','2027-07-01','2027-08-29'],
+['中秋節','2027-09-15'],['教師節','2027-09-28'],['國慶日補假','2027-10-11'],
+['光復節','2027-10-25'],['行憲紀念日補假','2027-12-24'],['元旦補假','2027-12-31']
+].map(([n,f,t])=>({n,f,t:t||f,base:1}));
+// 基本工資（月）
+const minWage=s=>s&&s>='2027-01-01'?30900:29500;
+
+const SAMPLE={
+school:'民族國小',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',
+gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:30',gHrs:1,gRate:400,gWd:[1,5],
+pick:{},hol:[],pay:[],tr:[{d:'',m:'自行開車',r:'住家－學校',a:''}],lo:[],
+tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,sample:true
+};
+const BLANK={school:'民族國小',payee:'',reason:'',rdate:today(),gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],
+pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:false,sample:false};
+const KEY='receipt-v1';
+let S;
+const load=d=>{
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=Object.assign(structuredClone(SAMPLE),d&&d.payee!==undefined?d:saved||{});
+ if(!S.pay.length&&S.sample)S.pay=gen().filter(x=>x.inc).map(rowFrom);
+};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+let files=[];
+
+const hols=()=>BASE_HOL.concat(S.hol);
+const holOf=s=>{for(const h of hols())if(s>=h.f&&s<=h.t)return h.n;return''};
+
+// generate dates in range
+function gen(){
+ const out=[];if(!S.gStart||!S.gEnd||S.gEnd<S.gStart)return out;
+ const d=parse(S.gStart),end=parse(S.gEnd);let guard=0;
+ while(d<=end&&guard++<800){
+  const s=ymd(d),w=d.getDay(),h=holOf(s),wk=w===0||w===6;
+  const want=S.gWd.includes(w);
+  const auto=want&&!wk&&!h; // 自動判定
+  const inc=s in S.pick?S.pick[s]:auto;
+  out.push({s,w,h,wk,want,auto,inc});
+  d.setDate(d.getDate()+1);
+ }
+ return out;
+}
+const rowFrom=x=>({d:x.s,t1:S.gT1,t2:S.gT2,h:S.gHrs,a:Math.round(num(S.gHrs)*num(S.gRate)),g:1});
+
+// ---------- render ----------
+function renderCal(){
+ const days=gen();
+ const cal=$('cal');
+ if(!days.length){cal.innerHTML='<p class="note">請選擇開始與結束日期。</p>';}
+ else{
+  const by={};days.forEach(x=>{const k=x.s.slice(0,7);(by[k]=by[k]||[]).push(x)});
+  cal.innerHTML=Object.entries(by).map(([k,arr])=>{
+   const[y,m]=k.split('-').map(Number);const first=new Date(y,m-1,1).getDay();
+   const last=new Date(y,m,0).getDate();const map={};arr.forEach(x=>map[x.s]=x);
+   let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+   for(let i=1;i<=last;i++){const s=`${k}-${pad(i)}`;const x=map[s];
+    if(!x){cells+=`<button class="day" type="button" disabled tabindex="-1">${i}</button>`;continue}
+    let c='day',t=x.h||'';
+    if(x.inc)c+=' on';else if(x.want||x.s in S.pick)c+=' off';else c+=' cand';
+    if(x.h)c+=' hol';
+    const why=x.inc?'計入':x.want?(x.h?'排除：'+x.h:x.wk?'排除：週末':'已手動排除'):'非上課日';
+    cells+=`<button class="${c}" type="button" data-d="${s}" title="${esc(roc(s)+' '+why)}" aria-pressed="${x.inc}">${i}</button>`;}
+   return`<div class="mon"><h4>${y-1911} 年 ${m} 月</h4><div class="mg">${[...WD].map(w=>`<b>${w}</b>`).join('')}${cells}</div></div>`;
+  }).join('');
+ }
+ const inc=days.filter(x=>x.inc),skip=days.filter(x=>x.want&&!x.inc);
+ $('sCount').textContent=inc.length;$('sSkip').textContent=skip.length;
+ $('sSum').textContent=fmt(inc.length*num(S.gHrs)*num(S.gRate));
+ $('skipList').innerHTML=skip.length?'排除：'+skip.map(x=>`<span>${esc(roc(x.s).slice(4))} ${esc(x.h||(x.wk?'週末':'手動'))}</span>`).join(''):'';
+}
+function renderHol(){
+ $('holList').innerHTML=hols().slice().sort((a,b)=>a.f<b.f?-1:1).map(h=>{
+  const i=S.hol.indexOf(h);
+  return`<li><span>${esc(h.n)}</span><span>${esc(roc(h.f))}${h.t!==h.f?' – '+esc(roc(h.t)):''} ${i>=0?`<button class="x" type="button" data-hdel="${i}" aria-label="刪除">×</button>`:''}</span></li>`}).join('');
+}
+const TR_MODES=['高鐵','臺鐵','客運／公車','捷運','計程車','自行開車','騎乘機車','其他'];
+function renderTables(){
+ $('payT').tBodies[0].innerHTML=S.pay.map((r,i)=>`<tr>
+<td><input type="date" data-k="pay.${i}.d" value="${esc(r.d)}" aria-label="日期"></td>
+<td><div class="row" style="flex-wrap:nowrap;gap:4px"><input type="time" data-k="pay.${i}.t1" value="${esc(r.t1)}" aria-label="開始"><input type="time" data-k="pay.${i}.t2" value="${esc(r.t2)}" aria-label="結束"></div></td>
+<td style="width:80px"><input type="number" step="0.5" data-k="pay.${i}.h" value="${esc(r.h)}" aria-label="節數"></td>
+<td style="width:110px"><input type="number" data-k="pay.${i}.a" value="${esc(r.a)}" aria-label="金額"></td>
+<td><button class="x" type="button" data-del="pay.${i}" aria-label="刪除">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">尚無明細。設定上方時間區段後按「套用到支付明細」。</td></tr>';
+ $('trT').tBodies[0].innerHTML=S.tr.map((r,i)=>`<tr>
+<td><input type="date" data-k="tr.${i}.d" value="${esc(r.d)}" aria-label="日期"></td>
+<td><select data-k="tr.${i}.m" aria-label="交通工具">${TR_MODES.map(m=>`<option${m===r.m?' selected':''}>${m}</option>`).join('')}</select></td>
+<td><input data-k="tr.${i}.r" value="${esc(r.r)}" aria-label="起訖地點"></td>
+<td style="width:110px"><input type="number" data-k="tr.${i}.a" value="${esc(r.a)}" aria-label="金額"></td>
+<td><button class="x" type="button" data-del="tr.${i}" aria-label="刪除">×</button></td></tr>`).join('');
+ $('loT').tBodies[0].innerHTML=S.lo.map((r,i)=>`<tr>
+<td><input type="date" data-k="lo.${i}.d" value="${esc(r.d)}" aria-label="住宿日期"></td>
+<td><input type="number" data-k="lo.${i}.a" value="${esc(r.a)}" aria-label="金額"></td>
+<td><button class="x" type="button" data-del="lo.${i}" aria-label="刪除">×</button></td></tr>`).join('');
+}
+function calc(){
+ const pay=S.pay.reduce((t,r)=>t+num(r.a),0),tr=S.tr.reduce((t,r)=>t+num(r.a),0),lo=S.lo.reduce((t,r)=>t+num(r.a),0);
+ const all=pay+tr+lo;
+ const tax=S.tax==='w'?Math.round(pay*num(S.taxRate)/100):0;
+ const nhi=S.nhiSelf?Math.round(pay*0.0211):0;
+ const org=S.nhiOrg?Math.round(pay*0.0211):0;
+ return{pay,tr,lo,all,tax,nhi,org,net:all-tax-nhi,cost:all+org};
+}
+const CN='零壹貳參肆伍陸柒捌玖',U1=['','拾','佰','仟'],U4=['','萬','億'];
+function cnum(n){n=Math.round(n);if(!n)return'零';let s='',g=0,zero=false;
+ while(n>0){const part=n%10000;n=Math.floor(n/10000);
+  if(part){let p='',z=false;for(let i=0;i<4;i++){const d=Math.floor(part/10**i)%10;
+    if(d){p=CN[d]+U1[i]+(z?'零':'')+p;z=false}else if(p)z=true;}
+   s=p+U4[g]+(zero?'零':'')+s;zero=part<1000&&n>0;}
+  else if(s)zero=true;
+  g++;}
+ return s;}
+function renderSum(){
+ const c=calc();
+ $('payTot').textContent=fmt(c.pay)+' 元';$('trTot').textContent=fmt(c.tr)+' 元';$('loTot').textContent=fmt(c.lo)+' 元';
+ $('taxAmt').value=fmt(c.tax);
+ $('taxRate').disabled=S.tax!=='w';
+ $('nhiWhy').style.display=S.nhiSelf?'none':'flex';
+ const mw=minWage(S.rdate);
+ const big=S.pay.some(r=>num(r.a)>=mw)||c.pay>=mw;
+ $('nhiHint').innerHTML=`${esc(roc(S.rdate).slice(0,-3))} 適用基本工資 ${fmt(mw)} 元。本次鐘點費 ${fmt(c.pay)} 元，`+(big?'<span class="warn">已達基本工資，未在本校投保者應代扣 2.11%。</span>':'未達基本工資，免扣個人補充保費。');
+ const items=[['支付合計',c.pay],['交通費',c.tr],['住宿費',c.lo],['應領總額',c.all,1],['扣繳所得稅',c.tax],['代扣補充保費',c.nhi],['實領金額（預估）',c.net,1],['機關負擔補充保費',c.org],['機關總支出（預估）',c.cost]];
+ $('sum').innerHTML=items.map(([k,v,a])=>`<div${a?' class="acc"':''}><span>${k}</span><b>${fmt(v)}</b></div>`).join('');
+ return c;
+}
+function renderPaper(c){
+ const pays=S.pay.slice().sort((a,b)=>(a.d||'')<(b.d||'')?-1:1);
+ const hrs=pays.reduce((t,r)=>t+num(r.h),0);
+ const sch=esc(S.school||'');
+ const trs=S.tr.filter(r=>num(r.a)),los=S.lo.filter(r=>num(r.a));
+ const taxTxt={w:`依法扣繳 ${num(S.taxRate)}%`,n:'未達起扣標準免扣繳（須申報）',x:'非所得'}[S.tax];
+ const nhiTxt=S.nhiSelf?'代扣 2.11%':S.why==='ins'?'已在本校投保，免扣':'未達基本工資，免扣';
+ $('paper').innerHTML=`
+<h1>${sch} 外聘講師鐘點費領據</h1>
+<p class="sub">領據日期：民國 ${esc(roc(S.rdate)).slice(0,-3)}</p>
+<p class="big">茲領到 ${sch} 給付「${esc(S.reason)}」款項，計新臺幣 <b>${cnum(c.all)}</b> 元整（NT$ ${fmt(c.all)}）。</p>
+<table><thead><tr><th>序</th><th>日期</th><th>時間</th><th class="n">節數</th><th class="n">金額</th></tr></thead><tbody>
+${pays.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(roc(r.d))}</td><td>${esc(r.t1)}${r.t2?'–'+esc(r.t2):''}</td><td class="n">${esc(r.h)}</td><td class="n">${fmt(num(r.a))}</td></tr>`).join('')}
+<tr><th colspan="3">鐘點費小計（共 ${pays.length} 次）</th><th class="n">${hrs}</th><th class="n">${fmt(c.pay)}</th></tr></tbody></table>
+${trs.length?`<table><thead><tr><th>交通日期</th><th>交通工具</th><th>起訖地點</th><th class="n">金額</th></tr></thead><tbody>${trs.map(r=>`<tr><td>${esc(roc(r.d))}</td><td>${esc(r.m)}</td><td>${esc(r.r)}</td><td class="n">${fmt(num(r.a))}</td></tr>`).join('')}<tr><th colspan="3">交通費小計</th><th class="n">${fmt(c.tr)}</th></tr></tbody></table>`:''}
+${los.length?`<table><thead><tr><th>住宿日期</th><th class="n">金額</th></tr></thead><tbody>${los.map(r=>`<tr><td>${esc(roc(r.d))}</td><td class="n">${fmt(num(r.a))}</td></tr>`).join('')}<tr><th>住宿費小計</th><th class="n">${fmt(c.lo)}</th></tr></tbody></table>`:''}
+<table><tbody>
+<tr><th>應領總額</th><td class="n">${fmt(c.all)}</td><th>所得稅</th><td>${taxTxt}：${fmt(c.tax)}</td></tr>
+<tr><th>補充保費</th><td>${nhiTxt}：${fmt(c.nhi)}</td><th>實領金額</th><td class="n"><b>${fmt(c.net)}</b></td></tr>
+</tbody></table>
+<table class="sig"><tbody>
+<tr><th style="width:22%">受領人簽章</th><td>${esc(S.payee)}</td><th style="width:18%">身分證字號</th><td></td></tr>
+<tr><th>戶籍地址</th><td colspan="3"></td></tr>
+<tr><th>金融機構／分行</th><td></td><th>戶名</th><td></td></tr>
+<tr><th>帳號</th><td colspan="3"></td></tr>
+<tr><th>工會會員</th><td>□ 是　□ 否</td><th>簽收日期</th><td>民國　　年　　月　　日</td></tr>
+</tbody></table>
+<div class="ck">□ 已登錄薪資系統　□ 個人補充保費已扣繳　□ 機關補充保費已登錄${S.nhiOrg?`（機關負擔 ${fmt(c.org)} 元）`:''}</div>
+<div class="stamp"><div>承辦人</div><div>單位主管</div><div>主（會）計</div><div>校長</div></div>
+${files.length?`<div class="att"><b>附件</b>${files.map(f=>`<img src="${f.u}" alt="">`).join('')}</div>`:''}`;
+}
+function renderForm(){
+ for(const k of['school','payee','reason','rdate','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate'])$(k).value=S[k]??'';
+ $('gWd').innerHTML=[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-wd="${w}"${S.gWd.includes(w)?' checked':''}><span>${WD[w]}</span></label>`).join('');
+ document.querySelectorAll('[name=tax]').forEach(r=>r.checked=r.value===S.tax);
+ document.querySelectorAll('[name=why]').forEach(r=>r.checked=r.value===S.why);
+ $('nhiSelf').checked=S.nhiSelf;$('nhiOrg').checked=S.nhiOrg;
+ $('sampleNote').style.display=S.sample?'':'none';
+}
+function all(){renderForm();renderHol();renderTables();renderCal();renderPaper(renderSum())}
+function soft(){renderCal();renderPaper(renderSum());save()}
+
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',5000)};
+
+// ---------- events ----------
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id&&t.id in S&&!t.name){
+  S[t.id]=t.type==='number'?t.value:t.value;
+  if(['gStart','gEnd'].includes(t.id))S.pick={};
+  soft();return}
+ if(t.dataset.k){const[a,i,f]=t.dataset.k.split('.');S[a][i][f]=t.value;
+  if(a==='pay'&&(f==='t1'||f==='t2'))S[a][i].g=0;soft();}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.wd!==undefined){const w=+t.dataset.wd;S.gWd=t.checked?[...S.gWd,w]:S.gWd.filter(x=>x!==w);S.pick={};soft()}
+ else if(t.name==='tax'){S.tax=t.value;soft()}
+ else if(t.name==='why'){S.why=t.value;soft()}
+ else if(t.id==='nhiSelf'||t.id==='nhiOrg'){S[t.id]=t.checked;soft()}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.d){const s=b.dataset.d,x=gen().find(y=>y.s===s);if(!x)return;
+  const nv=!x.inc;if(nv===x.auto)delete S.pick[s];else S.pick[s]=nv;soft();return}
+ if(b.dataset.del){const[a,i]=b.dataset.del.split('.');S[a].splice(+i,1);renderTables();soft();return}
+ if(b.dataset.hdel){S.hol.splice(+b.dataset.hdel,1);S.pick={};renderHol();soft();return}
+ switch(b.id){
+  case'apply':{const rows=gen().filter(x=>x.inc).map(rowFrom);
+   if(!rows.length){toast('期間內沒有計入的上課日，請確認日期與星期。');break}
+   S.pay=S.pay.filter(r=>!r.g).concat(rows);S.sample=false;renderForm();renderTables();soft();
+   toast(`已套用 ${rows.length} 筆到支付明細（手動新增的資料保留）。`);break}
+  case'resetPick':S.pick={};soft();break;
+  case'payAdd':S.pay.push({d:S.rdate||today(),t1:S.gT1,t2:S.gT2,h:S.gHrs,a:Math.round(num(S.gHrs)*num(S.gRate)),g:0});renderTables();soft();break;
+  case'trAdd':S.tr.push({d:S.pay[0]?.d||'',m:'自行開車',r:'',a:''});renderTables();soft();break;
+  case'trEach':{const last=S.tr[S.tr.length-1]||{m:'自行開車',r:'',a:''};const have=new Set(S.tr.map(r=>r.d));
+   S.pay.forEach(r=>{if(r.d&&!have.has(r.d))S.tr.push({d:r.d,m:last.m,r:last.r,a:last.a})});
+   S.tr=S.tr.filter(r=>r.d||num(r.a));S.tr.sort((a,b)=>a.d<b.d?-1:1);renderTables();soft();break}
+  case'loAdd':S.lo.push({d:'',a:''});renderTables();soft();break;
+  case'hAdd':{const n=$('hName').value.trim(),f=$('hFrom').value,t=$('hTo').value||f;
+   if(!n||!f){toast('請填寫假日名稱與起始日期。');break}
+   S.hol.push({n,f:t<f?t:f,t:t<f?f:t});S.pick={};['hName','hFrom','hTo'].forEach(k=>$(k).value='');renderHol();soft();break}
+  case'clear':S=structuredClone(BLANK);files=[];$('thumbs').innerHTML='';all();save();break;
+  case'print':try{window.print()}catch(err){}
+   if(window.self!==window.top)toast('若沒有跳出列印視窗，請把 index.html 存到電腦，用瀏覽器開啟後再按列印。');break;
+ }
+});
+$('files').addEventListener('change',e=>{
+ [...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{files.push({n:f.name,u:r.result});thumbs();renderPaper(calc())};r.readAsDataURL(f)});
+ e.target.value='';
+});
+function thumbs(){$('thumbs').innerHTML=files.map((f,i)=>`<figure><img src="${f.u}" alt="${esc(f.n)}"><button class="x" type="button" data-f="${i}" aria-label="移除" style="position:absolute;top:0;right:0;background:#0a2540">×</button></figure>`).join('')}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){files.splice(+b.dataset.f,1);thumbs();renderPaper(calc())}});
+
+const start=d=>{load(d);all()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
