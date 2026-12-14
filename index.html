@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>外聘講師領據系統</title>
-<meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅與補充保費，即時產生 A4 領據預覽可列印。類似學校出納的鐘點費請領表單。">
+<meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號，即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -88,17 +88,18 @@ aside{position:sticky;top:16px}
 .pvbox{max-height:calc(100vh - 140px);overflow:auto;border-radius:6px}
 @media(max-width:1100px){.pvbox{max-height:none}}
 #paper{background:#fff;color:#111;font:13px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:28px 30px;color-scheme:light}
-#paper h1{font-size:20px;text-align:center;margin:0 0 4px;letter-spacing:2px}
-#paper .sub{text-align:center;margin:0 0 12px;font-size:12px;color:#444}
-#paper table{border-collapse:collapse;width:100%;margin:6px 0 10px}
-#paper th,#paper td{border:1px solid #333;padding:3px 6px;font-size:12px;color:#111;text-align:left}
+#paper h1{font-size:26px;text-align:center;margin:0 0 16px;letter-spacing:6px}
+#paper table{border-collapse:collapse;width:100%;margin:10px 0 12px}
+#paper th,#paper td{border:1px solid #333;padding:6px 8px;font-size:13px;color:#111;text-align:left;vertical-align:top}
 #paper th{background:#f0f0f0}
-#paper td.n,#paper th.n{text-align:right}
+#paper td.n,#paper th.n{text-align:right;white-space:nowrap}
+#paper p{margin:4px 0}
 #paper .big{font-size:14px;margin:8px 0}
-#paper .sig td{height:30px}
-#paper .stamp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #333;margin-top:12px}
-#paper .stamp div{border-right:1px solid #333;height:64px;padding:4px;font-size:12px}
-#paper .stamp div:last-child{border-right:0}
+#paper u{text-decoration:none;border-bottom:1px solid #333;padding:0 4px}
+#paper .ins{margin-top:14px;font-weight:700}
+#paper .sigs p{border-bottom:1px solid #999;padding:10px 0 4px;margin:0}
+#paper .dt{text-align:center;margin:16px 0 10px;letter-spacing:2px}
+#paper .ck{font-size:13px;border-top:1px dashed #999;padding-top:8px}
 #paper .att{page-break-before:always;break-before:page}
 #paper .att img{max-width:100%;margin:8px 0;display:block}
 #paper .ck{font-size:12px;margin-top:8px}
@@ -115,7 +116,7 @@ aside{position:sticky;top:16px}
 <body>
 <header class="band">
 <h1>外聘講師領據系統</h1>
-<p>同一事由設定一段期間與上課時段，系統自動排除週末與學校假日；月曆上點任一天即可排除或加回。右側即時產生 A4 領據。</p>
+<p>同一事由設定一段期間與上課時段，系統自動排除週末與學校假日；月曆上點任一天即可排除或加回。右側即時產生 A4 領據，日期區間寫在鐘點費的備註欄。</p>
 </header>
 <main class="band" style="padding-top:0">
 <div class="wrap">
@@ -198,6 +199,7 @@ aside{position:sticky;top:16px}
 </div>
 <p class="note" id="nhiHint"></p>
 <label class="opt" style="margin-top:6px"><input type="checkbox" id="nhiOrg">機關負擔補充保費 2.11%</label>
+<div class="grid" id="orgBox" style="margin:8px 0 0 28px"><div><label>機關負擔金額（元）</label><input id="orgAmt" readonly></div><div><label for="visa">簽證號</label><input id="visa" autocomplete="off"></div></div>
 </section>
 
 <section>
@@ -264,13 +266,13 @@ const BASE_HOL=[
 const minWage=s=>s&&s>='2027-01-01'?30900:29500;
 
 const SAMPLE={
-school:'民族國小',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',
+school:'嘉義市東區民族國民小學',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',
 gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:30',gHrs:1,gRate:400,gWd:[1,5],
 pick:{},hol:[],pay:[],tr:[{d:'',m:'自行開車',r:'住家－學校',a:''}],lo:[],
-tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,sample:true
+tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:true
 };
-const BLANK={school:'民族國小',payee:'',reason:'',rdate:today(),gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],
-pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:false,sample:false};
+const BLANK={school:'嘉義市東區民族國民小學',payee:'',reason:'',rdate:today(),gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],
+pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:false,visa:'',sample:false};
 const KEY='receipt-v1';
 let S;
 const load=d=>{
@@ -374,6 +376,7 @@ function renderSum(){
  $('taxAmt').value=fmt(c.tax);
  $('taxRate').disabled=S.tax!=='w';
  $('nhiWhy').style.display=S.nhiSelf?'none':'flex';
+ $('orgBox').style.display=S.nhiOrg?'grid':'none';$('orgAmt').value=fmt(c.org);
  const mw=minWage(S.rdate);
  const big=S.pay.some(r=>num(r.a)>=mw)||c.pay>=mw;
  $('nhiHint').innerHTML=`${esc(roc(S.rdate).slice(0,-3))} 適用基本工資 ${fmt(mw)} 元。本次鐘點費 ${fmt(c.pay)} 元，`+(big?'<span class="warn">已達基本工資，未在本校投保者應代扣 2.11%。</span>':'未達基本工資，免扣個人補充保費。');
@@ -381,39 +384,64 @@ function renderSum(){
  $('sum').innerHTML=items.map(([k,v,a])=>`<div${a?' class="acc"':''}><span>${k}</span><b>${fmt(v)}</b></div>`).join('');
  return c;
 }
+const md=s=>{const d=parse(s);return`${d.getMonth()+1}/${d.getDate()}`};
+function payNote(){
+ const ps=S.pay.filter(r=>r.d).sort((a,b)=>a.d<b.d?-1:1);
+ if(!ps.length)return'尚未填寫';
+ const f=ps[0].d,l=ps[ps.length-1].d;
+ const wds=[...new Set(ps.map(r=>parse(r.d).getDay()))].sort((a,b)=>(a||7)-(b||7));
+ const tms=[...new Set(ps.map(r=>r.t1?(r.t1+(r.t2?'–'+r.t2:'')):'').filter(Boolean))];
+ const amts=[...new Set(ps.map(r=>num(r.a)))];
+ let t=ps.length===1?roc(f):`${roc(f).slice(0,9)}–${roc(l).slice(0,9)} 每週${wds.map(w=>WD[w]).join('、')}`;
+ if(tms.length)t+=' '+tms.join('、');
+ t+=`，共 ${ps.length} 次`+(amts.length===1?`，每次 ${fmt(amts[0])} 元`:'');
+ if(S.pay.some(r=>r.g)){
+  const have=new Set(ps.map(r=>r.d));
+  const sk=gen().filter(x=>x.want&&!x.inc&&x.s>=f&&x.s<=l&&!have.has(x.s));
+  if(sk.length)t+=`（已排除：${sk.map(x=>md(x.s)+(x.h?' '+x.h:'')).join('、')}）`;
+ }
+ return t;
+}
 function renderPaper(c){
- const pays=S.pay.slice().sort((a,b)=>(a.d||'')<(b.d||'')?-1:1);
- const hrs=pays.reduce((t,r)=>t+num(r.h),0);
  const sch=esc(S.school||'');
  const trs=S.tr.filter(r=>num(r.a)),los=S.lo.filter(r=>num(r.a));
- const taxTxt={w:`依法扣繳 ${num(S.taxRate)}%`,n:'未達起扣標準免扣繳（須申報）',x:'非所得'}[S.tax];
- const nhiTxt=S.nhiSelf?'代扣 2.11%':S.why==='ins'?'已在本校投保，免扣':'未達基本工資，免扣';
+ const taxTxt={w:`依法扣繳 ${num(S.taxRate)}%`,n:'未達起扣標準，免扣繳但須申報',x:'非所得，不列入'}[S.tax];
+ const nhiTxt=(S.nhiSelf?'代扣受領人補充保費 2.11%':S.why==='ins'?'受領人已在本校投保，免扣':'單次給付未達基本工資，免扣')+(S.nhiOrg?'；機關負擔 2.11%':'');
+ const trNote=trs.length?`${[...new Set(trs.map(r=>r.m))].join('、')}，共 ${trs.length} 筆`+(trs.some(r=>r.d)?`（${trs.filter(r=>r.d).map(r=>md(r.d)).join('、')}）`:''):'無';
+ const loNote=los.length?`共 ${los.length} 晚`+(los.some(r=>r.d)?`（${los.filter(r=>r.d).map(r=>md(r.d)).join('、')}）`:''):'無';
+ const row=(k,v,n,b)=>`<tr><td>${k}</td><td class="n">${b?'<b>':''}${v===null?'':fmt(v)+' 元'}${b?'</b>':''}</td><td>${esc(n||'')}</td></tr>`;
  $('paper').innerHTML=`
-<h1>${sch} 外聘講師鐘點費領據</h1>
-<p class="sub">領據日期：民國 ${esc(roc(S.rdate)).slice(0,-3)}</p>
-<p class="big">茲領到 ${sch} 給付「${esc(S.reason)}」款項，計新臺幣 <b>${cnum(c.all)}</b> 元整（NT$ ${fmt(c.all)}）。</p>
-<table><thead><tr><th>序</th><th>日期</th><th>時間</th><th class="n">節數</th><th class="n">金額</th></tr></thead><tbody>
-${pays.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(roc(r.d))}</td><td>${esc(r.t1)}${r.t2?'–'+esc(r.t2):''}</td><td class="n">${esc(r.h)}</td><td class="n">${fmt(num(r.a))}</td></tr>`).join('')}
-<tr><th colspan="3">鐘點費小計（共 ${pays.length} 次）</th><th class="n">${hrs}</th><th class="n">${fmt(c.pay)}</th></tr></tbody></table>
-${trs.length?`<table><thead><tr><th>交通日期</th><th>交通工具</th><th>起訖地點</th><th class="n">金額</th></tr></thead><tbody>${trs.map(r=>`<tr><td>${esc(roc(r.d))}</td><td>${esc(r.m)}</td><td>${esc(r.r)}</td><td class="n">${fmt(num(r.a))}</td></tr>`).join('')}<tr><th colspan="3">交通費小計</th><th class="n">${fmt(c.tr)}</th></tr></tbody></table>`:''}
-${los.length?`<table><thead><tr><th>住宿日期</th><th class="n">金額</th></tr></thead><tbody>${los.map(r=>`<tr><td>${esc(roc(r.d))}</td><td class="n">${fmt(num(r.a))}</td></tr>`).join('')}<tr><th>住宿費小計</th><th class="n">${fmt(c.lo)}</th></tr></tbody></table>`:''}
-<table><tbody>
-<tr><th>應領總額</th><td class="n">${fmt(c.all)}</td><th>所得稅</th><td>${taxTxt}：${fmt(c.tax)}</td></tr>
-<tr><th>補充保費</th><td>${nhiTxt}：${fmt(c.nhi)}</td><th>實領金額</th><td class="n"><b>${fmt(c.net)}</b></td></tr>
+<h1>領　據</h1>
+<p class="big">茲收到 ${sch} 給付下列費用：</p>
+<p class="ln">受領對象：<u>${esc(S.payee)}</u></p>
+<p class="ln">受領事由：<u>${esc(S.reason)}</u></p>
+<table><thead><tr><th style="width:22%">給付項目</th><th class="n" style="width:22%">金額（新臺幣）</th><th>備註</th></tr></thead><tbody>
+${row('鐘點費',c.pay,payNote())}
+${row('交通費',c.tr,trNote)}
+${row('住宿費',c.lo,loNote)}
+${row('請領總額',c.all,'新臺幣 '+cnum(c.all)+' 元整',1)}
+${row('代扣所得稅',c.tax,c.tax?'':'')}
+${S.nhiSelf?row('代扣補充保費',c.nhi,''):''}
+${row('實領金額',c.net,'',1)}
 </tbody></table>
-<table class="sig"><tbody>
-<tr><th style="width:22%">受領人簽章</th><td>${esc(S.payee)}</td><th style="width:18%">身分證字號</th><td></td></tr>
-<tr><th>戶籍地址</th><td colspan="3"></td></tr>
-<tr><th>金融機構／分行</th><td></td><th>戶名</th><td></td></tr>
-<tr><th>帳號</th><td colspan="3"></td></tr>
-<tr><th>工會會員</th><td>□ 是　□ 否</td><th>簽收日期</th><td>民國　　年　　月　　日</td></tr>
-</tbody></table>
-<div class="ck">□ 已登錄薪資系統　□ 個人補充保費已扣繳　□ 機關補充保費已登錄${S.nhiOrg?`（機關負擔 ${fmt(c.org)} 元）`:''}</div>
-<div class="stamp"><div>承辦人</div><div>單位主管</div><div>主（會）計</div><div>校長</div></div>
+<p class="ln">所得稅處理：${esc(taxTxt)}</p>
+<p class="ln">補充保費：${esc(nhiTxt)}</p>
+<p class="ins">以下資料請具領人逐項親筆填寫，皆不得省略。</p>
+<div class="sigs">
+<p>具領人姓名（親筆簽名）：</p><p>身分證統一編號：</p><p>通訊地址：</p>
+<p>金融機構及分行名稱：</p><p>戶名：</p><p>匯款帳號：</p>
+</div>
+<p class="dt">中華民國　　　　年　　　　月　　　　日</p>
+<div class="ck">
+<p>□ 所得已登入薪資系統</p>
+<p>□ 已扣個人健保補充保費 ${S.nhiSelf?fmt(c.nhi):'　　　'} 元</p>
+<p>□ 已登載機關健保補充保費 ${S.nhiOrg?fmt(c.org):'　　　'} 元　簽證號：${S.visa?esc(S.visa):'＿＿＿＿＿＿'}</p>
+<p>加入職業工會　□ 是　□ 否</p>
+</div>
 ${files.length?`<div class="att"><b>附件</b>${files.map(f=>`<img src="${f.u}" alt="">`).join('')}</div>`:''}`;
 }
 function renderForm(){
- for(const k of['school','payee','reason','rdate','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate'])$(k).value=S[k]??'';
+ for(const k of['school','payee','reason','rdate','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate','visa'])$(k).value=S[k]??'';
  $('gWd').innerHTML=[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-wd="${w}"${S.gWd.includes(w)?' checked':''}><span>${WD[w]}</span></label>`).join('');
  document.querySelectorAll('[name=tax]').forEach(r=>r.checked=r.value===S.tax);
  document.querySelectorAll('[name=why]').forEach(r=>r.checked=r.value===S.why);
