@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>外聘講師領據系統</title>
-<meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號，即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
+<meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號（有補充保費時須填簽證號才能列印），即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,10 @@ aside{position:sticky;top:16px}
 #paper .ckb em{font-style:normal;display:inline-block;width:6em;border-bottom:1.5px solid #000;margin:0 6px}
 #paper .att{page-break-before:always;break-before:page}
 #paper .att img{max-width:100%;margin:8px 0;display:block}
+#visa.need{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+#visaMsg{color:var(--pink);font-size:14px;margin:4px 0 0}
+#noprint{display:none}
+@media print{body.block #paper{display:none!important}body.block #noprint{display:block;font:20px/1.6 serif;color:#000;padding:40px}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
 @media print{
  @page{size:A4 portrait;margin:12mm}
@@ -212,7 +216,7 @@ aside{position:sticky;top:16px}
 </div>
 <p class="note" id="nhiHint"></p>
 <label class="opt" style="margin-top:6px"><input type="checkbox" id="nhiOrg">機關負擔補充保費 2.11%</label>
-<div class="grid" id="orgBox" style="margin:8px 0 0 28px"><div><label>機關負擔金額（元）</label><input id="orgAmt" readonly></div><div><label for="visa">簽證號</label><input id="visa" autocomplete="off"></div></div>
+<div class="grid" id="orgBox" style="margin:8px 0 0 28px"><div><label>機關負擔金額（元）</label><input id="orgAmt" readonly></div><div><label for="visa">簽證號</label><input id="visa" autocomplete="off"><p id="visaMsg"></p></div></div>
 </section>
 
 <section>
@@ -244,7 +248,7 @@ aside{position:sticky;top:16px}
 <aside>
 <div class="pv">
 <div class="pvbar"><strong>A4 領據預覽</strong><button class="go" id="print" type="button">列印領據</button></div>
-<div class="pvbox"><div id="paper"></div></div>
+<div class="pvbox"><div id="paper"></div><div id="noprint">有補充保費但尚未填寫簽證號，無法列印。請回到表單填寫簽證號後再列印。</div></div>
 </div>
 </aside>
 </div>
@@ -383,13 +387,15 @@ function cnum(n){n=Math.round(n);if(!n)return'零';let s='',g=0,zero=false;
   else if(s)zero=true;
   g++;}
  return s;}
+const needVisa=c=>(c.org>0||c.nhi>0)&&!String(S.visa||'').trim();
 function renderSum(){
  const c=calc();
  $('payTot').textContent=fmt(c.pay)+' 元';$('trTot').textContent=fmt(c.tr)+' 元';$('loTot').textContent=fmt(c.lo)+' 元';
  $('taxAmt').value=fmt(c.tax);
  $('taxRate').disabled=S.tax!=='w';
  $('nhiWhy').style.display=S.nhiSelf?'none':'flex';
- $('orgBox').style.display=S.nhiOrg?'grid':'none';$('orgAmt').value=fmt(c.org);
+ $('orgBox').style.display=S.nhiOrg||S.nhiSelf?'grid':'none';$('orgAmt').value=fmt(c.org);
+ const blk=needVisa(c);document.body.classList.toggle('block',blk);$('visa').classList.toggle('need',blk);$('visaMsg').textContent=blk?'有補充保費，必須填寫簽證號才能列印。':'';$('print').disabled=false;
  const mw=minWage(S.rdate);
  const big=S.pay.some(r=>num(r.a)>=mw)||c.pay>=mw;
  $('nhiHint').innerHTML=`${esc(roc(S.rdate).slice(0,-3))} 適用基本工資 ${fmt(mw)} 元。本次鐘點費 ${fmt(c.pay)} 元，`+(big?'<span class="warn">已達基本工資，未在本校投保者應代扣 2.11%。</span>':'未達基本工資，免扣個人補充保費。');
@@ -503,7 +509,8 @@ document.addEventListener('click',e=>{
    if(!n||!f){toast('請填寫假日名稱與起始日期。');break}
    S.hol.push({n,f:t<f?t:f,t:t<f?f:t});S.pick={};['hName','hFrom','hTo'].forEach(k=>$(k).value='');renderHol();soft();break}
   case'clear':S=structuredClone(BLANK);files=[];$('thumbs').innerHTML='';all();save();break;
-  case'print':try{window.print()}catch(err){}
+  case'print':if(needVisa(calc())){toast('有補充保費，請先填寫簽證號才能列印。');$('visa').focus();$('visa').scrollIntoView({block:'center'});break}
+   try{window.print()}catch(err){}
    if(window.self!==window.top)toast('若沒有跳出列印視窗，請把 index.html 存到電腦，用瀏覽器開啟後再按列印。');break;
  }
 });
