@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>外聘講師領據系統</title>
-<meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號（有補充保費時須填簽證號才能列印），即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
+<meta name="claude:search" content="外聘講師鐘點費與專家出席費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號（有補充保費時須填簽證號才能列印），即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +144,7 @@ aside{position:sticky;top:16px}
 <div><label for="payee">受領對象</label><input id="payee"></div>
 <div class="full"><label for="reason">受領事由（一張領據一個事由）</label><input id="reason"></div>
 <div><label for="rdate">領據日期</label><input id="rdate" type="date"></div>
+<div><label for="kind">給付項目</label><select id="kind"><option value="hour">鐘點費（依節數計）</option><option value="fee">專家出席費（每次 2,500 元）</option></select></div>
 <div class="full"><label for="role">講座身分</label><select id="role"><option>外聘－國外聘請</option><option>外聘－專家學者</option><option>外聘－與主辦或訓練機關（構）學校有隸屬關係之機關（構）人員</option><option>內聘－主辦機關（構）、學校人員</option></select></div>
 </div>
 <p class="note" id="sampleNote">目前為範例資料，直接改寫即可；按「清空重填」從空白開始。</p>
@@ -156,8 +157,8 @@ aside{position:sticky;top:16px}
 <div><label for="gEnd">結束日期</label><input id="gEnd" type="date"></div>
 <div><label for="gT1">上課開始</label><input id="gT1" type="time"></div>
 <div><label for="gT2">上課結束</label><input id="gT2" type="time"></div>
-<div><label for="gHrs">每次節數／時數</label><input id="gHrs" type="number" min="0" step="0.5" inputmode="decimal"></div>
-<div><label for="gRate">每節單價（元）</label><input id="gRate" type="number" min="0" step="1" inputmode="numeric"></div>
+<div id="hrsBox"><label for="gHrs">每次節數／時數</label><input id="gHrs" type="number" min="0" step="0.5" inputmode="decimal"></div>
+<div><label for="gRate" id="rateLbl">每節單價（元）</label><input id="gRate" type="number" min="0" step="1" inputmode="numeric"></div>
 <div class="full"><label>每週上課日</label><div class="wd" id="gWd"></div></div>
 </div>
 <div class="cal" id="cal"></div>
@@ -169,7 +170,7 @@ aside{position:sticky;top:16px}
 <div class="stat">
 <div class="acc"><strong id="sCount">0</strong>計入次數</div>
 <div><strong id="sSkip">0</strong>排除次數</div>
-<div class="acc"><strong id="sSum">0</strong>鐘點費小計（元）</div>
+<div class="acc"><strong id="sSum">0</strong><span id="sumLbl">鐘點費小計（元）</span></div>
 </div>
 <div class="skip" id="skipList"></div>
 <div class="row" style="margin-top:14px">
@@ -284,11 +285,11 @@ const minWage=s=>s&&s>='2027-01-01'?30900:29500;
 
 const SAMPLE={
 school:'嘉義市東區民族國民小學',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',role:'外聘－專家學者',
-gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:30',gHrs:1,gRate:400,gWd:[1,5],
+gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:30',gHrs:1,gRate:400,gWd:[1,5],kind:'hour',
 pick:{},hol:[],pay:[],tr:[{d:'',m:'自行開車',r:'住家－學校',a:''}],lo:[],
 tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:true
 };
-const BLANK={school:'嘉義市東區民族國民小學',payee:'',reason:'',rdate:today(),role:'外聘－專家學者',gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],
+const BLANK={school:'嘉義市東區民族國民小學',payee:'',reason:'',rdate:today(),role:'外聘－專家學者',gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],kind:'hour',
 pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:false};
 const KEY='receipt-v1';
 let S;
@@ -422,7 +423,8 @@ function payNote(){
  }
  const hrs=ps.reduce((t,r)=>t+num(r.h),0),tot=ps.reduce((t,r)=>t+num(r.a),0);
  const rates=[...new Set(ps.map(r=>num(r.h)?Math.round(num(r.a)/num(r.h)):0))];
- lines.push(rates.length===1&&rates[0]?`${hrs}節 × ${fmt(rates[0])}元／節`:`共 ${hrs} 節，計 ${fmt(tot)} 元`);
+ if(S.kind==='fee'){const am=[...new Set(ps.map(r=>num(r.a)))];lines.push(am.length===1?`${ps.length}次 × ${fmt(am[0])}元／次`:`共 ${ps.length} 次，計 ${fmt(tot)} 元`)}
+ else lines.push(rates.length===1&&rates[0]?`${hrs}節 × ${fmt(rates[0])}元／節`:`共 ${hrs} 節，計 ${fmt(tot)} 元`);
  if(S.role)lines.push(S.role);
  return lines;
 }
@@ -441,7 +443,7 @@ function renderPaper(c){
 <p>受領事由：${esc(S.reason)}</p>
 <table><colgroup><col style="width:20%"><col style="width:26%"><col></colgroup>
 <thead><tr><th>給付項目</th><th>金額（新臺幣）</th><th>備註</th></tr></thead><tbody>
-${row('鐘點費',c.pay,payNote())}
+${row(S.kind==='fee'?'專家出席費':'鐘點費',c.pay,payNote())}
 ${row('交通費',c.tr,trNote)}
 ${row('住宿費',c.lo,loNote)}
 ${row('請領總額',c.all,null,1)}
@@ -458,12 +460,13 @@ ${row('實領金額',c.net,null,1)}
 ${files.length?`<div class="att"><b>附件</b>${files.map(f=>`<img src="${f.u}" alt="">`).join('')}</div>`:''}`;
 }
 function renderForm(){
- for(const k of['school','payee','reason','rdate','role','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate','visa'])$(k).value=S[k]??'';
+ for(const k of['school','payee','reason','rdate','kind','role','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate','visa'])$(k).value=S[k]??'';
  $('gWd').innerHTML=[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-wd="${w}"${S.gWd.includes(w)?' checked':''}><span>${WD[w]}</span></label>`).join('');
  document.querySelectorAll('[name=tax]').forEach(r=>r.checked=r.value===S.tax);
  document.querySelectorAll('[name=why]').forEach(r=>r.checked=r.value===S.why);
  $('nhiSelf').checked=S.nhiSelf;$('nhiOrg').checked=S.nhiOrg;
  $('sampleNote').style.display=S.sample?'':'none';
+ const fee=S.kind==='fee';$('hrsBox').style.display=fee?'none':'';$('rateLbl').textContent=fee?'每次出席費（元）':'每節單價（元）';$('sumLbl').textContent=fee?'出席費小計（元）':'鐘點費小計（元）';
 }
 function all(){renderForm();renderHol();renderTables();renderCal();renderPaper(renderSum())}
 function soft(){renderCal();renderPaper(renderSum());save()}
@@ -473,6 +476,8 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clear
 // ---------- events ----------
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id==='kind'){S.kind=t.value;S.gHrs=1;S.gRate=t.value==='fee'?2500:'';
+  S.pay=S.pay.map(r=>r.g?{...r,h:1,a:t.value==='fee'?2500:0}:r);renderForm();renderTables();soft();return}
  if(t.id&&t.id in S&&!t.name){
   S[t.id]=t.type==='number'?t.value:t.value;
   if(['gStart','gEnd'].includes(t.id))S.pick={};
