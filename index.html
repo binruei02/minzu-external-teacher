@@ -6,7 +6,7 @@
 <title>外聘講師領據系統</title>
 <meta name="claude:search" content="外聘講師鐘點費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號，即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#24507e;--ink:#fff;--mute:#a9c3dd;--sky:#8fd3ff;--pink:#ff5c8a;--field:#0b2a4a}
 *{box-sizing:border-box;min-width:0}
@@ -87,30 +87,41 @@ aside{position:sticky;top:16px}
 .pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .pvbox{max-height:calc(100vh - 140px);overflow:auto;border-radius:6px}
 @media(max-width:1100px){.pvbox{max-height:none}}
-#paper{background:#fff;color:#111;font:13px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:28px 30px;color-scheme:light}
-#paper h1{font-size:26px;text-align:center;margin:0 0 16px;letter-spacing:6px}
-#paper table{border-collapse:collapse;width:100%;margin:10px 0 12px}
-#paper th,#paper td{border:1px solid #333;padding:6px 8px;font-size:13px;color:#111;text-align:left;vertical-align:top}
-#paper th{background:#f0f0f0}
-#paper td.n,#paper th.n{text-align:right;white-space:nowrap}
-#paper p{margin:4px 0}
-#paper .big{font-size:14px;margin:8px 0}
-#paper u{text-decoration:none;border-bottom:1px solid #333;padding:0 4px}
-#paper .ins{margin-top:14px;font-weight:700}
-#paper .sigs p{border-bottom:1px solid #999;padding:10px 0 4px;margin:0}
-#paper .dt{text-align:center;margin:16px 0 10px;letter-spacing:2px}
-#paper .ck{font-size:13px;zoom:.5;line-height:1.35;color:#333;border-top:1px dashed #999;padding-top:4px;margin-top:6px;display:flex;flex-wrap:wrap;gap:0 14px}
-#paper .ck p{margin:0}
+#paper{background:#fff;color:#000;font:15px/1.6 "DFKai-SB","BiauKai","標楷體","Noto Serif TC","PMingLiU",serif;padding:40px 46px;color-scheme:light;width:794px;min-height:1123px}
+#paper h1{font-size:28px;text-align:center;margin:8px 0 26px;letter-spacing:40px;text-indent:40px}
+#paper p{margin:0 0 6px}
+#paper b{font-weight:700}
+#paper table{border-collapse:collapse;width:100%;margin:16px 0 14px;border:1.5px solid #000}
+#paper th,#paper td{border:1px solid #000;padding:0 12px;height:42px;font-size:15px;color:#000;text-align:left;vertical-align:middle;font-weight:400}
+#paper th{font-weight:700;font-size:14px}
+#paper td.bold{font-weight:700}
+#paper td.nt{font-size:12px;line-height:1.7;padding:6px 12px}
+#paper .ins{border:2px solid #000;padding:8px 12px;font-size:12px;font-weight:700;margin:18px 0 10px}
+#paper .sigs{display:grid;grid-template-columns:40% 60%;row-gap:0}
+#paper .sigs span{padding:14px 0 4px;font-size:15px}
+#paper .sigs i{border-bottom:1.5px solid #000;margin-bottom:6px}
+#paper .dt{text-align:right;margin:20px 0 22px;word-spacing:0}
+#paper .ckb{margin-left:auto;width:50%;border:1px solid #000;display:grid;grid-template-columns:minmax(0,1fr) auto}
+#paper .ckb>div{padding:5px 6px;font:13px/1.45 "Noto Sans TC","Microsoft JhengHei",sans-serif;zoom:.75}
+#paper .ckb>div+div{border-left:1px solid #000}
+#paper .ckb p{margin:0}
+#paper .ckb em{font-style:normal;display:inline-block;width:6em;border-bottom:1.5px solid #000;margin:0 6px}
 #paper .att{page-break-before:always;break-before:page}
 #paper .att img{max-width:100%;margin:8px 0;display:block}
-#paper .ck{font-size:12px;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
 @media print{
  @page{size:A4 portrait;margin:12mm}
- body{background:#fff}
- header,main>div:first-child,.pvbar,#toast{display:none!important}
+ body,main{background:#fff;padding:0!important}
+ header,.wrap>div:first-child,.pvbar,#toast{display:none!important}
  .wrap,.pv,.pvbox,aside{display:block;padding:0;margin:0;max-height:none;overflow:visible;background:#fff;position:static}
- #paper{padding:0}
+ #paper{padding:0;width:auto;min-height:0;zoom:1!important}
+ #paper h1{margin:0 0 14px}
+ #paper th,#paper td{height:34px}
+ #paper table{margin:10px 0}
+ #paper .ins{margin:12px 0 4px}
+ #paper .sigs span{padding:9px 0 3px}
+ #paper .dt{margin:12px 0 12px}
+ #paper .ckb{break-inside:avoid}
 }
 </style>
 </head>
@@ -129,6 +140,7 @@ aside{position:sticky;top:16px}
 <div><label for="payee">受領對象</label><input id="payee"></div>
 <div class="full"><label for="reason">受領事由（一張領據一個事由）</label><input id="reason"></div>
 <div><label for="rdate">領據日期</label><input id="rdate" type="date"></div>
+<div class="full"><label for="role">講座身分</label><select id="role"><option>外聘－國外聘請</option><option>外聘－專家學者</option><option>外聘－與主辦或訓練機關（構）學校有隸屬關係之機關（構）人員</option><option>內聘－主辦機關（構）、學校人員</option></select></div>
 </div>
 <p class="note" id="sampleNote">目前為範例資料，直接改寫即可；按「清空重填」從空白開始。</p>
 </section>
@@ -267,13 +279,13 @@ const BASE_HOL=[
 const minWage=s=>s&&s>='2027-01-01'?30900:29500;
 
 const SAMPLE={
-school:'嘉義市東區民族國民小學',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',
+school:'嘉義市東區民族國民小學',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',role:'外聘－專家學者',
 gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:30',gHrs:1,gRate:400,gWd:[1,5],
 pick:{},hol:[],pay:[],tr:[{d:'',m:'自行開車',r:'住家－學校',a:''}],lo:[],
 tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:true
 };
-const BLANK={school:'嘉義市東區民族國民小學',payee:'',reason:'',rdate:today(),gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],
-pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:false,visa:'',sample:false};
+const BLANK={school:'嘉義市東區民族國民小學',payee:'',reason:'',rdate:today(),role:'外聘－專家學者',gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],
+pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:false};
 const KEY='receipt-v1';
 let S;
 const load=d=>{
@@ -358,8 +370,8 @@ function calc(){
  const pay=S.pay.reduce((t,r)=>t+num(r.a),0),tr=S.tr.reduce((t,r)=>t+num(r.a),0),lo=S.lo.reduce((t,r)=>t+num(r.a),0);
  const all=pay+tr+lo;
  const tax=S.tax==='w'?Math.round(pay*num(S.taxRate)/100):0;
- const nhi=S.nhiSelf?Math.round(pay*0.0211):0;
- const org=S.nhiOrg?Math.round(pay*0.0211):0;
+ const nhi=S.nhiSelf?Math.round(pay*211/10000):0;
+ const org=S.nhiOrg?Math.round(pay*211/10000):0;
  return{pay,tr,lo,all,tax,nhi,org,net:all-tax-nhi,cost:all+org};
 }
 const CN='零壹貳參肆伍陸柒捌玖',U1=['','拾','佰','仟'],U4=['','萬','億'];
@@ -385,64 +397,62 @@ function renderSum(){
  $('sum').innerHTML=items.map(([k,v,a])=>`<div${a?' class="acc"':''}><span>${k}</span><b>${fmt(v)}</b></div>`).join('');
  return c;
 }
+const cd=s=>{const d=parse(s);return`${d.getFullYear()-1911}年${pad(d.getMonth()+1)}月${pad(d.getDate())}日`};
 const md=s=>{const d=parse(s);return`${d.getMonth()+1}/${d.getDate()}`};
+const tm=r=>r.t1?r.t1+(r.t2?'～'+r.t2:''):'';
 function payNote(){
  const ps=S.pay.filter(r=>r.d).sort((a,b)=>a.d<b.d?-1:1);
- if(!ps.length)return'尚未填寫';
+ if(!ps.length)return['尚未填寫'];
  const f=ps[0].d,l=ps[ps.length-1].d;
  const wds=[...new Set(ps.map(r=>parse(r.d).getDay()))].sort((a,b)=>(a||7)-(b||7));
- const tms=[...new Set(ps.map(r=>r.t1?(r.t1+(r.t2?'–'+r.t2:'')):'').filter(Boolean))];
- const amts=[...new Set(ps.map(r=>num(r.a)))];
- let t=ps.length===1?roc(f):`${roc(f).slice(0,9)}–${roc(l).slice(0,9)} 每週${wds.map(w=>WD[w]).join('、')}`;
- if(tms.length)t+=' '+tms.join('、');
- t+=`，共 ${ps.length} 次`+(amts.length===1?`，每次 ${fmt(amts[0])} 元`:'');
+ const tms=[...new Set(ps.map(tm).filter(Boolean))].join('、');
+ let l1=ps.length===1?cd(f):`${cd(f)}～${cd(l)} 每週${wds.map(w=>WD[w]).join('、')}`;
+ if(tms)l1+='  '+tms;
+ const lines=[l1];
  if(S.pay.some(r=>r.g)){
   const have=new Set(ps.map(r=>r.d));
   const sk=gen().filter(x=>x.want&&!x.inc&&x.s>=f&&x.s<=l&&!have.has(x.s));
-  if(sk.length)t+=`（已排除：${sk.map(x=>md(x.s)+(x.h?' '+x.h:'')).join('、')}）`;
+  if(sk.length)lines.push(`已排除：${sk.map(x=>md(x.s)+(x.h?x.h:'')).join('、')}`);
  }
- return t;
+ const hrs=ps.reduce((t,r)=>t+num(r.h),0),tot=ps.reduce((t,r)=>t+num(r.a),0);
+ const rates=[...new Set(ps.map(r=>num(r.h)?Math.round(num(r.a)/num(r.h)):0))];
+ lines.push(rates.length===1&&rates[0]?`${hrs}節 × ${fmt(rates[0])}元／節`:`共 ${hrs} 節，計 ${fmt(tot)} 元`);
+ if(S.role)lines.push(S.role);
+ return lines;
 }
 function renderPaper(c){
- const sch=esc(S.school||'');
  const trs=S.tr.filter(r=>num(r.a)),los=S.lo.filter(r=>num(r.a));
- const taxTxt={w:`依法扣繳 ${num(S.taxRate)}%`,n:'未達起扣標準，免扣繳但須申報',x:'非所得，不列入'}[S.tax];
- const nhiTxt=(S.nhiSelf?'代扣受領人補充保費 2.11%':S.why==='ins'?'受領人已在本校投保，免扣':'單次給付未達基本工資，免扣')+(S.nhiOrg?'；機關負擔 2.11%':'');
- const trNote=trs.length?`${[...new Set(trs.map(r=>r.m))].join('、')}，共 ${trs.length} 筆`+(trs.some(r=>r.d)?`（${trs.filter(r=>r.d).map(r=>md(r.d)).join('、')}）`:''):'無';
- const loNote=los.length?`共 ${los.length} 晚`+(los.some(r=>r.d)?`（${los.filter(r=>r.d).map(r=>md(r.d)).join('、')}）`:''):'無';
- const row=(k,v,n,b)=>`<tr><td>${k}</td><td class="n">${b?'<b>':''}${v===null?'':fmt(v)+' 元'}${b?'</b>':''}</td><td>${esc(n||'')}</td></tr>`;
+ const taxTxt={w:`依法扣繳 ${num(S.taxRate)}%，計 ${fmt(c.tax)} 元`,n:'未達扣繳稅額標準，免予扣繳，但依規定列單申報',x:'非屬所得，免予扣繳及申報'}[S.tax];
+ const self=S.nhiSelf?`自付：代扣2.11%，${fmt(c.nhi)}元`:S.why==='ins'?'自付：已於本校投保，免扣':S.why==='low'?'自付：單次給付未達基本工資，免扣':'自付：未勾選免扣聲明';
+ const nhiTxt=self+(S.nhiOrg?`；機關負擔2.11%，${fmt(c.org)}元（簽證號：${S.visa||'　　　'}）`:'');
+ const trNote=trs.length?[`${[...new Set(trs.map(r=>r.m))].join('、')}，共 ${trs.length} 筆`+(trs.some(r=>r.d)?`（${trs.filter(r=>r.d).map(r=>md(r.d)).join('、')}）`:'')]:['無'];
+ const loNote=los.length?[`共 ${los.length} 晚`+(los.some(r=>r.d)?`（${los.filter(r=>r.d).map(r=>md(r.d)).join('、')}）`:'')]:['無'];
+ const row=(k,v,n,b)=>`<tr><td${b?' class="bold"':''}>${k}</td><td${b?' class="bold"':''}>${fmt(v)} 元</td><td class="nt">${(n||[]).map(esc).join('<br>')}</td></tr>`;
  $('paper').innerHTML=`
-<h1>領　據</h1>
-<p class="big">茲收到 ${sch} 給付下列費用：</p>
-<p class="ln">受領對象：<u>${esc(S.payee)}</u></p>
-<p class="ln">受領事由：<u>${esc(S.reason)}</u></p>
-<table><thead><tr><th style="width:22%">給付項目</th><th class="n" style="width:22%">金額（新臺幣）</th><th>備註</th></tr></thead><tbody>
+<h1>領據</h1>
+<p>茲收到 <b>${esc(S.school)}</b> 給付下列費用：</p>
+<p>受領對象：<b>${esc(S.payee)}</b></p>
+<p>受領事由：${esc(S.reason)}</p>
+<table><colgroup><col style="width:20%"><col style="width:26%"><col></colgroup>
+<thead><tr><th>給付項目</th><th>金額（新臺幣）</th><th>備註</th></tr></thead><tbody>
 ${row('鐘點費',c.pay,payNote())}
 ${row('交通費',c.tr,trNote)}
 ${row('住宿費',c.lo,loNote)}
-${row('請領總額',c.all,'新臺幣 '+cnum(c.all)+' 元整',1)}
-${row('代扣所得稅',c.tax,c.tax?'':'')}
-${S.nhiSelf?row('代扣補充保費',c.nhi,''):''}
-${row('實領金額',c.net,'',1)}
+${row('請領總額',c.all,null,1)}
+${row('代扣所得稅',c.tax)}
+${row('實領金額',c.net,null,1)}
 </tbody></table>
-<p class="ln">所得稅處理：${esc(taxTxt)}</p>
-<p class="ln">補充保費：${esc(nhiTxt)}</p>
-<p class="ins">以下資料請具領人逐項親筆填寫，皆不得省略。</p>
-<div class="sigs">
-<p>具領人姓名（親筆簽名）：</p><p>身分證統一編號：</p><p>通訊地址：</p>
-<p>金融機構及分行名稱：</p><p>戶名：</p><p>匯款帳號：</p>
-</div>
-<p class="dt">中華民國　　　　年　　　　月　　　　日</p>
-<div class="ck">
-<p>□ 所得已登入薪資系統</p>
-<p>□ 已扣個人健保補充保費 ${S.nhiSelf?fmt(c.nhi):'　　　'} 元</p>
-<p>□ 已登載機關健保補充保費 ${S.nhiOrg?fmt(c.org):'　　　'} 元　簽證號：${S.visa?esc(S.visa):'＿＿＿＿＿＿'}</p>
-<p>加入職業工會　□ 是　□ 否</p>
-</div>
+<p>所得稅處理：${esc(taxTxt)}</p>
+<p>補充保費：${esc(nhiTxt)}</p>
+<div class="ins">以下資料請具領人逐項親筆填寫，皆不得省略。</div>
+<div class="sigs">${['具領人姓名（親筆簽名）：','身分證統一編號：','通訊地址：','金融機構及分行名稱：','戶名：','匯款帳號：'].map(t=>`<span>${t}</span><i></i>`).join('')}</div>
+<p class="dt">中華民國　　　　　年　　　　　月　　　　　日</p>
+<div class="ckb"><div><p>□ 所得已登入薪資系統</p><p>□ 已扣個人健保補充保費<em></em>元</p><p>□ 已登載機關健保補充保費<em></em>元</p></div>
+<div><p><b>加入職業工會</b></p><p>□ 是</p><p>□ 否</p></div></div>
 ${files.length?`<div class="att"><b>附件</b>${files.map(f=>`<img src="${f.u}" alt="">`).join('')}</div>`:''}`;
 }
 function renderForm(){
- for(const k of['school','payee','reason','rdate','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate','visa'])$(k).value=S[k]??'';
+ for(const k of['school','payee','reason','rdate','role','gStart','gEnd','gT1','gT2','gHrs','gRate','taxRate','visa'])$(k).value=S[k]??'';
  $('gWd').innerHTML=[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-wd="${w}"${S.gWd.includes(w)?' checked':''}><span>${WD[w]}</span></label>`).join('');
  document.querySelectorAll('[name=tax]').forEach(r=>r.checked=r.value===S.tax);
  document.querySelectorAll('[name=why]').forEach(r=>r.checked=r.value===S.why);
@@ -504,7 +514,9 @@ $('files').addEventListener('change',e=>{
 function thumbs(){$('thumbs').innerHTML=files.map((f,i)=>`<figure><img src="${f.u}" alt="${esc(f.n)}"><button class="x" type="button" data-f="${i}" aria-label="移除" style="position:absolute;top:0;right:0;background:#0a2540">×</button></figure>`).join('')}
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){files.splice(+b.dataset.f,1);thumbs();renderPaper(calc())}});
 
-const start=d=>{load(d);all()};
+const fit=()=>{const w=document.querySelector('.pvbox').clientWidth;$('paper').style.zoom=Math.min(1,w/794)};
+const ro=new ResizeObserver(fit);ro.observe(document.querySelector('.pvbox'));
+const start=d=>{load(d);all();fit()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
