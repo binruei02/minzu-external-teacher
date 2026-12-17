@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>外聘講師領據系統</title>
-<meta name="claude:search" content="外聘講師鐘點費與專家出席費領據產生器：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號（有補充保費時須填簽證號才能列印），即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
+<title>民族國小領據系統</title>
+<meta name="claude:search" content="領據系統，分外聘與內聘兩個頁面。外聘講師鐘點費與專家出席費領據產生器（每節 50 分鐘，單價 1000／1500／2000 元）；內聘講師（每節 40 分鐘，單價 405／486 元或自訂）產生授課簽到單（含是否上課欄與扣除未上課節數）及合併的鐘點費印領清冊。外聘部分：輸入受領人與事由，設定起訖日期、每週上課星期與時段，系統自動排除週末與學校假日，並可在月曆上逐日點選要排除或加回的日期。同時計算交通費、住宿費、所得稅、補充保費與機關負擔簽證號（有補充保費時須填簽證號才能列印），即時產生與原格式相同的 A4 領據，日期區間寫在備註欄。類似學校出納的鐘點費請領表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -110,13 +110,45 @@ aside{position:sticky;top:16px}
 #paper .att img{max-width:100%;margin:8px 0;display:block}
 #visa.need{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 #visaMsg{color:var(--pink);font-size:14px;margin:4px 0 0}
-#noprint{display:none}
-@media print{body.block #paper{display:none!important}body.block #noprint{display:block;font:20px/1.6 serif;color:#000;padding:40px}}
+.noprint{display:none}
+[hidden]{display:none!important}
+@media print{body.block .paperx{display:none!important}body.block .noprint{display:block;font:20px/1.6 serif;color:#000;padding:40px}}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav.tabs button{border-radius:999px;padding:8px 22px}
+nav.tabs button[aria-selected=true]{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+tr.bad input{border-color:var(--pink)}
+.err{color:var(--pink);font-size:14px;margin:6px 0 0}
+.ok{color:#9be7b0;font-size:14px;margin:6px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips button[aria-pressed=true]{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+.chips button.bad{border-color:var(--pink);color:#ffb3c6}
+.chips button.bad[aria-pressed=true]{color:#0a2540;box-shadow:0 0 0 2px var(--pink)}
+#ipaper{width:794px;color-scheme:light}
+#ipaper .pg{background:#fff;color:#000;font:15px/1.6 "DFKai-SB","BiauKai","標楷體","Noto Serif TC","PMingLiU",serif;padding:40px 46px;min-height:1123px;margin-bottom:16px}
+#ipaper .sch{font-size:19px;text-align:center;margin:0 0 2px;letter-spacing:2px}
+#ipaper h1{font-size:25px;text-align:center;margin:0 0 14px;letter-spacing:4px}
+#ipaper p{margin:0 0 4px}
+#ipaper b{font-weight:700}
+#ipaper table{border-collapse:collapse;width:100%;margin:10px 0;border:1.5px solid #000}
+#ipaper th,#ipaper td{border:1px solid #000;padding:2px 6px;height:34px;font-size:14px;color:#000;text-align:center;vertical-align:middle;font-weight:400}
+#ipaper th{font-weight:700;white-space:nowrap;padding:2px 3px}
+#ipaper td.l{text-align:left}
+#ipaper td.s{font-size:12px;line-height:1.45}
+#ipaper tr{break-inside:avoid}
+#ipaper .meta{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:8px 0}
+#ipaper .dt{text-align:right}
+#ipaper .tally{margin:14px 0 0;font-size:16px;line-height:2}
+#ipaper .tally u{display:inline-block;min-width:4.5em;text-decoration:none;border-bottom:1.5px solid #000;margin:0 4px}
+#ipaper .sg{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}
+#ipaper .sg span{border-bottom:1.5px solid #000;padding-bottom:6px}
+#ipaper .foot{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #000;margin-top:18px}
+#ipaper .foot div{border-left:1px solid #000;text-align:center;padding:4px 0 60px;font-size:14px;font-weight:700}
+#ipaper .foot div:first-child{border-left:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
 @media print{
  @page{size:A4 portrait;margin:12mm}
  body,main{background:#fff;padding:0!important}
- header,.wrap>div:first-child,.pvbar,#toast{display:none!important}
+ header,nav.tabs,.wrap>div:first-child,.pvbar,#toast{display:none!important}
  .wrap,.pv,.pvbox,aside{display:block;padding:0;margin:0;max-height:none;overflow:visible;background:#fff;position:static}
  #paper{padding:0;width:auto;min-height:0;zoom:1!important}
  #paper h1{margin:0 0 14px}
@@ -126,26 +158,34 @@ aside{position:sticky;top:16px}
  #paper .sigs span{padding:9px 0 3px}
  #paper .dt{margin:12px 0 12px}
  #paper .ckb{break-inside:avoid}
+ #ipaper{width:auto;zoom:1!important}
+ #ipaper .pg{padding:0;min-height:0;margin:0}
+ #ipaper .pg+.pg{break-before:page}
+ #ipaper th,#ipaper td{height:30px}
 }
 </style>
 </head>
 <body>
 <header class="band">
-<h1>外聘講師領據系統</h1>
-<p>同一事由設定一段期間與上課時段，系統自動排除週末與學校假日；月曆上點任一天即可排除或加回。右側即時產生 A4 領據，日期區間寫在鐘點費的備註欄。</p>
+<h1>領據系統</h1>
+<p>外聘講師產生 A4 領據（每節 50 分鐘，單價 1,000／1,500／2,000 元）；內聘講師產生授課簽到單與鐘點費印領清冊（每節 40 分鐘，單價 405／486 元或自訂）。兩邊都可設定期間與每週上課日，系統自動排除週末與學校假日。</p>
+<nav class="tabs" role="tablist" aria-label="聘用類別">
+<button type="button" role="tab" id="tabExt" data-mode="ext">外聘講師</button>
+<button type="button" role="tab" id="tabInt" data-mode="int">內聘講師</button>
+</nav>
 </header>
 <main class="band" style="padding-top:0">
-<div class="wrap">
+<div class="wrap" id="extView">
 <div>
 <section>
-<h2>受領人與事由</h2>
+<h2>外聘講師：受領人與事由</h2>
 <div class="grid">
 <div><label for="school">學校名稱</label><input id="school"></div>
 <div><label for="payee">受領對象</label><input id="payee"></div>
 <div class="full"><label for="reason">受領事由（一張領據一個事由）</label><input id="reason"></div>
 <div><label for="rdate">領據日期</label><input id="rdate" type="date"></div>
 <div><label for="kind">給付項目</label><select id="kind"><option value="hour">鐘點費（依節數計）</option><option value="fee">專家出席費（每次 2,500 元）</option></select></div>
-<div class="full"><label for="role">講座身分</label><select id="role"><option>外聘－國外聘請</option><option>外聘－專家學者</option><option>外聘－與主辦或訓練機關（構）學校有隸屬關係之機關（構）人員</option><option>內聘－主辦機關（構）、學校人員</option></select></div>
+<div class="full"><label for="role">講座身分</label><select id="role"><option>外聘－國外聘請</option><option>外聘－專家學者</option><option>外聘－與主辦或訓練機關（構）學校有隸屬關係之機關（構）人員</option></select></div>
 </div>
 <p class="note" id="sampleNote">目前為範例資料，直接改寫即可；按「清空重填」從空白開始。</p>
 </section>
@@ -157,10 +197,12 @@ aside{position:sticky;top:16px}
 <div><label for="gEnd">結束日期</label><input id="gEnd" type="date"></div>
 <div><label for="gT1">上課開始</label><input id="gT1" type="time"></div>
 <div><label for="gT2">上課結束</label><input id="gT2" type="time"></div>
-<div id="hrsBox"><label for="gHrs">每次節數／時數</label><input id="gHrs" type="number" min="0" step="0.5" inputmode="decimal"></div>
-<div><label for="gRate" id="rateLbl">每節單價（元）</label><input id="gRate" type="number" min="0" step="1" inputmode="numeric"></div>
+<div id="hrsBox"><label for="gHrs">每次節數（每節 50 分鐘）</label><input id="gHrs" type="number" min="0" step="0.5" inputmode="decimal"></div>
+<div id="rateHBox"><label for="gRateH">每節單價（元）</label><select id="gRateH"><option value="1000">1,000 元</option><option value="1500">1,500 元</option><option value="2000">2,000 元</option></select></div>
+<div id="rateFBox"><label for="gRate">每次出席費（元）</label><input id="gRate" type="number" min="0" step="1" inputmode="numeric"></div>
 <div class="full"><label>每週上課日</label><div class="wd" id="gWd"></div></div>
 </div>
+<p id="gTimeMsg"></p>
 <div class="cal" id="cal"></div>
 <div class="legend">
 <span><i style="background:var(--sky)"></i>計入</span>
@@ -194,6 +236,7 @@ aside{position:sticky;top:16px}
 <h2>支付明細 <small>可逐筆修改或手動新增</small></h2>
 <div class="scroll"><table id="payT"><thead><tr><th>日期</th><th>時間</th><th>節數</th><th>金額</th><th></th></tr></thead><tbody></tbody></table></div>
 <div class="row" style="margin-top:8px"><button id="payAdd" type="button">＋ 手動新增一筆</button></div>
+<p class="err" id="payErr"></p>
 <div class="tot"><span>支付合計</span><b id="payTot">0</b></div>
 </section>
 
@@ -249,7 +292,90 @@ aside{position:sticky;top:16px}
 <aside>
 <div class="pv">
 <div class="pvbar"><strong>A4 領據預覽</strong><button class="go" id="print" type="button">列印領據</button></div>
-<div class="pvbox"><div id="paper"></div><div id="noprint">有補充保費但尚未填寫簽證號，無法列印。請回到表單填寫簽證號後再列印。</div></div>
+<div class="pvbox"><div id="paper" class="paperx"></div><div id="noprint" class="noprint"></div></div>
+</div>
+</aside>
+</div>
+<div class="wrap" id="intView" hidden>
+<div>
+<section>
+<h2>內聘講師：基本資料 <small>一份清冊一個事由，可含多位講師</small></h2>
+<div class="grid">
+<div><label for="iSchool">學校名稱</label><input id="iSchool"></div>
+<div><label for="iRdate">清冊日期</label><input id="iRdate" type="date"></div>
+<div class="full"><label for="iReason">事由</label><input id="iReason" placeholder="例如：115學年度第1學期課後社團內聘講師鐘點費"></div>
+</div>
+<p class="note" id="iSampleNote">目前為範例資料，直接改寫即可；按最下方「清空重填」從空白開始。</p>
+</section>
+
+<section>
+<h2>內聘講師 <small>每節 40 分鐘；點名字切換講師</small></h2>
+<div class="chips" id="tChips"></div>
+<div class="grid">
+<div><label for="tName">講師姓名</label><input id="tName" data-ti="name"></div>
+<div><label for="tTitle">職稱</label><input id="tTitle" data-ti="title" placeholder="例如：教師、教師兼組長"></div>
+<div><label for="tCourse">課程名稱</label><input id="tCourse" data-ti="course" placeholder="例如：書法社"></div>
+<div><label for="tRs">每節單價</label><select id="tRs" data-ti="rs"><option value="405">405 元</option><option value="486">486 元</option><option value="c">自訂金額</option></select></div>
+<div id="tRateBox"><label for="tRate">自訂單價（元）</label><input id="tRate" data-ti="rate" type="number" min="0" step="1" inputmode="numeric"></div>
+</div>
+<h3>日期與時段</h3>
+<div class="grid">
+<div><label for="tStart">開始日期</label><input id="tStart" data-ti="gStart" type="date"></div>
+<div><label for="tEnd">結束日期</label><input id="tEnd" data-ti="gEnd" type="date"></div>
+<div><label for="tT1">上課開始</label><input id="tT1" data-ti="gT1" type="time"></div>
+<div><label for="tT2">上課結束</label><input id="tT2" data-ti="gT2" type="time"></div>
+<div><label for="tH">每次節數（每節 40 分鐘）</label><input id="tH" data-ti="h" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="full"><label>每週上課日</label><div class="wd" id="tWd"></div></div>
+</div>
+<p id="tTimeMsg"></p>
+<div class="cal" id="iCal"></div>
+<div class="legend">
+<span><i style="background:var(--sky)"></i>計入</span>
+<span><i style="box-shadow:inset 0 0 0 1.5px var(--pink)"></i>已排除（點一下加回）</span>
+<span><i style="box-shadow:inset 0 0 0 1px var(--mute)"></i>非上課日（點一下加入）</span>
+</div>
+<div class="stat">
+<div class="acc"><strong id="iCount">0</strong>上課次數</div>
+<div><strong id="iSkip">0</strong>排除次數</div>
+<div class="acc"><strong id="iPlan">0</strong>預定節數</div>
+<div><strong id="iSub">0</strong>預定鐘點費（元）</div>
+</div>
+<div class="skip" id="iSkipList"></div>
+<h3>簽到單收回後</h3>
+<div class="grid">
+<div><label for="tMinus">扣除未上課節數</label><input id="tMinus" data-ti="minus" type="number" min="0" step="1" inputmode="numeric"></div>
+</div>
+<p class="note">簽到單上的「扣除未上課節數、共計節數」保留空白給組長手寫。組長核對後把扣除節數填在這裡，印領清冊就會用「預定節數－扣除節數」計算金額。</p>
+<div class="row" style="margin-top:14px">
+<button id="iResetPick" type="button">還原自動排除</button>
+<button id="tDel" type="button">刪除這位講師</button>
+</div>
+<details>
+<summary>學校假日清單（可新增校慶補假、運動會補假等）</summary>
+<ul class="hl" id="iHolList"></ul>
+<div class="grid">
+<div><label for="ihName">假日名稱</label><input id="ihName" placeholder="例如：校慶補假"></div>
+<div><label for="ihFrom">起</label><input id="ihFrom" type="date"></div>
+<div><label for="ihTo">迄（單日可留空）</label><input id="ihTo" type="date"></div>
+<div style="align-self:end"><button id="ihAdd" type="button" style="width:100%">新增假日</button></div>
+</div>
+<p class="note">內建 115 學年度行事曆與國定假日，所有內聘講師共用這份假日清單。</p>
+</details>
+</section>
+
+<section>
+<h2>印領清冊彙總</h2>
+<div class="scroll"><table id="iSumT"><thead><tr><th>講師</th><th>課程</th><th>預定節數</th><th>扣除</th><th>實際節數</th><th>單價</th><th>金額</th></tr></thead><tbody></tbody></table></div>
+<div class="tot"><span>鐘點費合計</span><b id="iTot">0</b></div>
+<p class="err" id="iErr"></p>
+<div class="row" style="margin-top:16px"><button id="iClear" type="button">清空重填</button></div>
+</section>
+</div>
+
+<aside>
+<div class="pv">
+<div class="pvbar"><strong>A4 預覽</strong><div class="row"><select id="iSel" aria-label="列印內容" style="width:auto"><option value="all">簽到單＋印領清冊</option><option value="sign">只印簽到單</option><option value="roll">只印印領清冊</option></select><button class="go" id="iPrint" type="button">列印</button></div></div>
+<div class="pvbox"><div id="ipaper" class="paperx"></div><div class="noprint"></div></div>
 </div>
 </aside>
 </div>
@@ -285,17 +411,19 @@ const minWage=s=>s&&s>='2027-01-01'?30900:29500;
 
 const SAMPLE={
 school:'嘉義市東區民族國民小學',payee:'王小明',reason:'115學年度第1學期課後社團書法班外聘講師鐘點費',rdate:'2027-01-20',role:'外聘－專家學者',
-gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:30',gHrs:1,gRate:400,gWd:[1,5],kind:'hour',
+gStart:'2026-09-01',gEnd:'2027-01-20',gT1:'15:50',gT2:'16:40',gHrs:1,gRate:1000,gWd:[1,5],kind:'hour',
 pick:{},hol:[],pay:[],tr:[{d:'',m:'自行開車',r:'住家－學校',a:''}],lo:[],
 tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:true
 };
 const BLANK={school:'嘉義市東區民族國民小學',payee:'',reason:'',rdate:today(),role:'外聘－專家學者',gStart:'',gEnd:'',gT1:'',gT2:'',gHrs:1,gRate:'',gWd:[],kind:'hour',
 pick:{},hol:[],pay:[],tr:[],lo:[],tax:'n',taxRate:5,nhiSelf:false,why:'ins',nhiOrg:true,visa:'',sample:false};
 const KEY='receipt-v1';
+let mode='ext';
 let S;
 const load=d=>{
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  S=Object.assign(structuredClone(SAMPLE),d&&d.payee!==undefined?d:saved||{});
+ if(S.kind==='hour'&&![1000,1500,2000].includes(+S.gRate))S.gRate=1000;
  if(!S.pay.length&&S.sample)S.pay=gen().filter(x=>x.inc).map(rowFrom);
 };
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -303,17 +431,18 @@ window.claude?.hot?.snapshot?.(()=>S);
 let files=[];
 
 const hols=()=>BASE_HOL.concat(S.hol);
-const holOf=s=>{for(const h of hols())if(s>=h.f&&s<=h.t)return h.n;return''};
 
-// generate dates in range
-function gen(){
- const out=[];if(!S.gStart||!S.gEnd||S.gEnd<S.gStart)return out;
- const d=parse(S.gStart),end=parse(S.gEnd);let guard=0;
+// generate dates in range (c: {gStart,gEnd,gWd,pick})
+const gen=()=>genFor(S,hols());
+function genFor(c,hl){
+ const holOf=s=>{for(const h of hl)if(s>=h.f&&s<=h.t)return h.n;return''};
+ const out=[];if(!c.gStart||!c.gEnd||c.gEnd<c.gStart)return out;
+ const d=parse(c.gStart),end=parse(c.gEnd);let guard=0;
  while(d<=end&&guard++<800){
   const s=ymd(d),w=d.getDay(),h=holOf(s),wk=w===0||w===6;
-  const want=S.gWd.includes(w);
+  const want=c.gWd.includes(w);
   const auto=want&&!wk&&!h; // 自動判定
-  const inc=s in S.pick?S.pick[s]:auto;
+  const inc=s in c.pick?c.pick[s]:auto;
   out.push({s,w,h,wk,want,auto,inc});
   d.setDate(d.getDate()+1);
  }
@@ -321,31 +450,68 @@ function gen(){
 }
 const rowFrom=x=>({d:x.s,t1:S.gT1,t2:S.gT2,h:S.gHrs,a:Math.round(num(S.gHrs)*num(S.gRate)),g:1});
 
-// ---------- render ----------
-function renderCal(){
- const days=gen();
- const cal=$('cal');
- if(!days.length){cal.innerHTML='<p class="note">請選擇開始與結束日期。</p>';}
- else{
+// 每節分鐘數檢查
+const UNIT_E=50,UNIT_I=40;
+const mins=(a,b)=>{if(!a||!b)return NaN;const[h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);return h2*60+m2-(h1*60+m1)};
+function tcheck(h,t1,t2,unit){
+ if(!t1||!t2)return'請填寫上課開始與結束時間';
+ const m=mins(t1,t2);if(!(m>0))return'結束時間必須晚於開始時間';
+ h=num(h);if(h<=0)return`節數必須大於 0（${m} 分鐘${m<unit?'未滿 1 節':''}）`;
+ if(h*unit>m)return`${t1}～${t2} 只有 ${m} 分鐘，不足 ${h} 節（每節 ${unit} 分鐘，需 ${h*unit} 分鐘）`;
+ return'';}
+const autoH=(t1,t2,unit)=>{const m=mins(t1,t2);return m>0?Math.floor(m/unit):0};
+const okMsg=(h,t1,t2,unit)=>`✓ ${t1}～${t2} 共 ${mins(t1,t2)} 分鐘，每次 ${num(h)} 節（每節 ${unit} 分鐘）`;
+function eErrs(){
+ if(S.kind!=='hour')return[];
+ const out=[],by={};
+ if(S.gT1||S.gT2){const e=tcheck(S.gHrs,S.gT1,S.gT2,UNIT_E);if(e)out.push('時間區段設定：'+e)}
+ S.pay.forEach((r,i)=>{const e=tcheck(r.h,r.t1,r.t2,UNIT_E);if(e)(by[e]=by[e]||[]).push(i+1)});
+ for(const[e,ix]of Object.entries(by))out.push(`支付明細第 ${ix.length>6?ix.slice(0,6).join('、')+'…等 '+ix.length+' 筆':ix.join('、')+' 筆'}：${e}`);
+ return out;}
+function updateBlock(){
+ let msg='';
+ if(mode==='ext'){
+  if(needVisa(calc()))msg='有補充保費但尚未填寫簽證號，無法列印。請回到表單填寫簽證號後再列印。';
+  else{const e=eErrs();if(e.length)msg='上課時間與節數不符（外聘每節 50 分鐘），無法列印。'+e.join('；')}
+ }else{const e=iErrs();if(e.length)msg='內聘資料尚未完成，無法列印。'+e.join('；')}
+ document.body.classList.toggle('block',!!msg);
+ document.querySelectorAll('.noprint').forEach(n=>n.textContent=msg);
+ return msg;}
+function markRows(){
+ const rows=$('payT').tBodies[0].rows;
+ S.pay.forEach((r,i)=>{const e=S.kind==='hour'?tcheck(r.h,r.t1,r.t2,UNIT_E):'';if(rows[i]){rows[i].classList.toggle('bad',!!e);rows[i].title=e}});
+ const st=S.kind==='hour'&&(S.gT1||S.gT2)?tcheck(S.gHrs,S.gT1,S.gT2,UNIT_E):null;
+ const g=$('gTimeMsg');g.className=st?'err':'ok';g.textContent=st===null?'':st||okMsg(S.gHrs,S.gT1,S.gT2,UNIT_E);
+ const pe=eErrs().filter(x=>x.startsWith('支付'));$('payErr').textContent=pe.join('；');
+}
+const skipHTML=skip=>skip.length?'排除：'+skip.map(x=>`<span>${esc(roc(x.s).slice(4))} ${esc(x.h||(x.wk?'週末':'手動'))}</span>`).join(''):'';
+function calHTML(days,c,attr){
+ if(!days.length)return'<p class="note">請選擇開始與結束日期。</p>';
+ {
   const by={};days.forEach(x=>{const k=x.s.slice(0,7);(by[k]=by[k]||[]).push(x)});
-  cal.innerHTML=Object.entries(by).map(([k,arr])=>{
+  return Object.entries(by).map(([k,arr])=>{
    const[y,m]=k.split('-').map(Number);const first=new Date(y,m-1,1).getDay();
    const last=new Date(y,m,0).getDate();const map={};arr.forEach(x=>map[x.s]=x);
    let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
    for(let i=1;i<=last;i++){const s=`${k}-${pad(i)}`;const x=map[s];
     if(!x){cells+=`<button class="day" type="button" disabled tabindex="-1">${i}</button>`;continue}
-    let c='day',t=x.h||'';
-    if(x.inc)c+=' on';else if(x.want||x.s in S.pick)c+=' off';else c+=' cand';
-    if(x.h)c+=' hol';
+    let cl='day';
+    if(x.inc)cl+=' on';else if(x.want||x.s in c.pick)cl+=' off';else cl+=' cand';
+    if(x.h)cl+=' hol';
     const why=x.inc?'計入':x.want?(x.h?'排除：'+x.h:x.wk?'排除：週末':'已手動排除'):'非上課日';
-    cells+=`<button class="${c}" type="button" data-d="${s}" title="${esc(roc(s)+' '+why)}" aria-pressed="${x.inc}">${i}</button>`;}
+    cells+=`<button class="${cl}" type="button" data-${attr}="${s}" title="${esc(roc(s)+' '+why)}" aria-pressed="${x.inc}">${i}</button>`;}
    return`<div class="mon"><h4>${y-1911} 年 ${m} 月</h4><div class="mg">${[...WD].map(w=>`<b>${w}</b>`).join('')}${cells}</div></div>`;
   }).join('');
  }
+}
+// ---------- render ----------
+function renderCal(){
+ const days=gen();
+ $('cal').innerHTML=calHTML(days,S,'d');
  const inc=days.filter(x=>x.inc),skip=days.filter(x=>x.want&&!x.inc);
  $('sCount').textContent=inc.length;$('sSkip').textContent=skip.length;
  $('sSum').textContent=fmt(inc.length*num(S.gHrs)*num(S.gRate));
- $('skipList').innerHTML=skip.length?'排除：'+skip.map(x=>`<span>${esc(roc(x.s).slice(4))} ${esc(x.h||(x.wk?'週末':'手動'))}</span>`).join(''):'';
+ $('skipList').innerHTML=skipHTML(skip);
 }
 function renderHol(){
  $('holList').innerHTML=hols().slice().sort((a,b)=>a.f<b.f?-1:1).map(h=>{
@@ -396,7 +562,7 @@ function renderSum(){
  $('taxRate').disabled=S.tax!=='w';
  $('nhiWhy').style.display=S.nhiSelf?'none':'flex';
  $('orgBox').style.display=S.nhiOrg||S.nhiSelf?'grid':'none';$('orgAmt').value=fmt(c.org);
- const blk=needVisa(c);document.body.classList.toggle('block',blk);$('visa').classList.toggle('need',blk);$('visaMsg').textContent=blk?'有補充保費，必須填寫簽證號才能列印。':'';$('print').disabled=false;
+ const blk=needVisa(c);$('visa').classList.toggle('need',blk);$('visaMsg').textContent=blk?'有補充保費，必須填寫簽證號才能列印。':'';$('print').disabled=false;updateBlock();
  const mw=minWage(S.rdate);
  const big=S.pay.some(r=>num(r.a)>=mw)||c.pay>=mw;
  $('nhiHint').innerHTML=`${esc(roc(S.rdate).slice(0,-3))} 適用基本工資 ${fmt(mw)} 元。本次鐘點費 ${fmt(c.pay)} 元，`+(big?'<span class="warn">已達基本工資，未在本校投保者應代扣 2.11%。</span>':'未達基本工資，免扣個人補充保費。');
@@ -466,34 +632,38 @@ function renderForm(){
  document.querySelectorAll('[name=why]').forEach(r=>r.checked=r.value===S.why);
  $('nhiSelf').checked=S.nhiSelf;$('nhiOrg').checked=S.nhiOrg;
  $('sampleNote').style.display=S.sample?'':'none';
- const fee=S.kind==='fee';$('hrsBox').style.display=fee?'none':'';$('rateLbl').textContent=fee?'每次出席費（元）':'每節單價（元）';$('sumLbl').textContent=fee?'出席費小計（元）':'鐘點費小計（元）';
+ const fee=S.kind==='fee';$('hrsBox').style.display=fee?'none':'';$('rateHBox').style.display=fee?'none':'';$('rateFBox').style.display=fee?'':'none';$('gRateH').value=String(S.gRate);$('sumLbl').textContent=fee?'出席費小計（元）':'鐘點費小計（元）';
 }
-function all(){renderForm();renderHol();renderTables();renderCal();renderPaper(renderSum())}
-function soft(){renderCal();renderPaper(renderSum());save()}
+function all(){renderForm();renderHol();renderTables();renderCal();renderPaper(renderSum());markRows()}
+function soft(){renderCal();renderPaper(renderSum());markRows();save()}
 
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',5000)};
 
 // ---------- events ----------
 document.addEventListener('input',e=>{
  const t=e.target;
- if(t.id==='kind'){S.kind=t.value;S.gHrs=1;S.gRate=t.value==='fee'?2500:'';
-  S.pay=S.pay.map(r=>r.g?{...r,h:1,a:t.value==='fee'?2500:0}:r);renderForm();renderTables();soft();return}
+ if(t.closest('#intView'))return;
+ if(t.id==='kind'){const fee=t.value==='fee';S.kind=t.value;S.gHrs=fee?1:autoH(S.gT1,S.gT2,UNIT_E)||1;S.gRate=fee?2500:1000;
+  S.pay=S.pay.map(r=>r.g?{...r,h:S.gHrs,a:S.gHrs*S.gRate}:r);renderForm();renderTables();soft();return}
+ if(t.id==='gRateH'){S.gRate=+t.value;soft();return}
  if(t.id&&t.id in S&&!t.name){
   S[t.id]=t.type==='number'?t.value:t.value;
+  if((t.id==='gT1'||t.id==='gT2')&&S.kind==='hour'){const h=autoH(S.gT1,S.gT2,UNIT_E);if(h){S.gHrs=h;$('gHrs').value=h}}
   if(['gStart','gEnd'].includes(t.id))S.pick={};
   soft();return}
  if(t.dataset.k){const[a,i,f]=t.dataset.k.split('.');S[a][i][f]=t.value;
   if(a==='pay'&&(f==='t1'||f==='t2'))S[a][i].g=0;soft();}
 });
 document.addEventListener('change',e=>{
- const t=e.target;
+ const t=e.target;if(t.closest('#intView'))return;
  if(t.dataset.wd!==undefined){const w=+t.dataset.wd;S.gWd=t.checked?[...S.gWd,w]:S.gWd.filter(x=>x!==w);S.pick={};soft()}
  else if(t.name==='tax'){S.tax=t.value;soft()}
  else if(t.name==='why'){S.why=t.value;soft()}
  else if(t.id==='nhiSelf'||t.id==='nhiOrg'){S[t.id]=t.checked;soft()}
 });
 document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
+ const b=e.target.closest('button');if(!b||b.closest('#intView'))return;
+ if(b.dataset.mode){setMode(b.dataset.mode);return}
  if(b.dataset.d){const s=b.dataset.d,x=gen().find(y=>y.s===s);if(!x)return;
   const nv=!x.inc;if(nv===x.auto)delete S.pick[s];else S.pick[s]=nv;soft();return}
  if(b.dataset.del){const[a,i]=b.dataset.del.split('.');S[a].splice(+i,1);renderTables();soft();return}
@@ -515,6 +685,7 @@ document.addEventListener('click',e=>{
    S.hol.push({n,f:t<f?t:f,t:t<f?f:t});S.pick={};['hName','hFrom','hTo'].forEach(k=>$(k).value='');renderHol();soft();break}
   case'clear':S=structuredClone(BLANK);files=[];$('thumbs').innerHTML='';all();save();break;
   case'print':if(needVisa(calc())){toast('有補充保費，請先填寫簽證號才能列印。');$('visa').focus();$('visa').scrollIntoView({block:'center'});break}
+   {const m=updateBlock();if(m){toast(m);break}}
    try{window.print()}catch(err){}
    if(window.self!==window.top)toast('若沒有跳出列印視窗，請把 index.html 存到電腦，用瀏覽器開啟後再按列印。');break;
  }
@@ -526,9 +697,152 @@ $('files').addEventListener('change',e=>{
 function thumbs(){$('thumbs').innerHTML=files.map((f,i)=>`<figure><img src="${f.u}" alt="${esc(f.n)}"><button class="x" type="button" data-f="${i}" aria-label="移除" style="position:absolute;top:0;right:0;background:#0a2540">×</button></figure>`).join('')}
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){files.splice(+b.dataset.f,1);thumbs();renderPaper(calc())}});
 
-const fit=()=>{const w=document.querySelector('.pvbox').clientWidth;$('paper').style.zoom=Math.min(1,w/794)};
-const ro=new ResizeObserver(fit);ro.observe(document.querySelector('.pvbox'));
-const start=d=>{load(d);all();fit()};
+// ---------- 內聘講師 ----------
+const IKEY='receipt-internal-v1';
+const newT=p=>({name:'',title:'教師',course:'',gStart:p?.gStart||'',gEnd:p?.gEnd||'',gWd:p?[...p.gWd]:[],gT1:p?.gT1||'',gT2:p?.gT2||'',h:p?.h??1,rs:'405',rate:405,pick:{},minus:0});
+const I_SAMPLE={school:'嘉義市東區民族國民小學',reason:'115學年度第1學期課後社團內聘講師鐘點費',rdate:'2027-01-20',hol:[],cur:0,sel:'all',sample:true,ts:[
+ {name:'陳美玲',title:'教師',course:'書法社',gStart:'2026-09-01',gEnd:'2027-01-20',gWd:[3],gT1:'13:30',gT2:'14:10',h:1,rs:'405',rate:405,pick:{},minus:0},
+ {name:'林志明',title:'教師兼體育組長',course:'桌球社',gStart:'2026-09-01',gEnd:'2027-01-20',gWd:[4],gT1:'13:30',gT2:'15:00',h:2,rs:'486',rate:486,pick:{},minus:0}]};
+const I_BLANK=()=>({school:'嘉義市東區民族國民小學',reason:'',rdate:today(),hol:[],cur:0,sel:'all',sample:false,ts:[newT()]});
+let I;
+function iload(){
+ let s=null;try{s=JSON.parse(localStorage.getItem(IKEY))}catch(e){}
+ I=Object.assign(structuredClone(I_SAMPLE),s||{});
+ if(!Array.isArray(I.ts)||!I.ts.length)I.ts=[newT()];
+ if(!(I.cur>=0&&I.cur<I.ts.length))I.cur=0;
+}
+const isave=()=>{try{localStorage.setItem(IKEY,JSON.stringify(I))}catch(e){}};
+const ihols=()=>BASE_HOL.concat(I.hol);
+const T=()=>I.ts[I.cur];
+const rateOf=t=>t.rs==='c'?num(t.rate):num(t.rs);
+function tInfo(t){
+ const d=genFor(t,ihols()).filter(x=>x.inc),plan=d.length*num(t.h),act=Math.max(0,plan-num(t.minus));
+ return{d,plan,act,amt:Math.round(act*rateOf(t))};
+}
+function iErrOne(t){
+ const e=[],f=tInfo(t);
+ if(!String(t.name).trim())e.push('未填姓名');
+ const te=tcheck(t.h,t.gT1,t.gT2,UNIT_I);if(te)e.push(te);
+ if(!f.d.length)e.push('沒有計入的上課日');
+ if(!(rateOf(t)>0))e.push('未填單價');
+ if(num(t.minus)<0||num(t.minus)>f.plan)e.push('扣除節數不可大於預定節數');
+ return e.join('；');
+}
+const iErrs=()=>I.ts.map((t,i)=>{const e=iErrOne(t);return e?`${t.name||'第 '+(i+1)+' 位講師'}：${e}`:''}).filter(Boolean);
+const wdTxt=w=>[...w].sort((a,b)=>(a||7)-(b||7)).map(x=>WD[x]).join('、');
+const sd=s=>roc(s).slice(0,-3);
+const period=(t,short)=>{const d=tInfo(t).d;if(!d.length)return'';
+ const f=d[0].s,l=d[d.length-1].s,tt=t.gT1&&t.gT2?` ${t.gT1}～${t.gT2}`:'',dd=short?sd:cd;
+ return(d.length===1?dd(f):`${dd(f)}～${dd(l)} 每週${wdTxt(new Set(d.map(x=>x.w)))}`)+tt};
+
+function iForm(){
+ $('iSchool').value=I.school;$('iReason').value=I.reason;$('iRdate').value=I.rdate;$('iSel').value=I.sel;
+ const x=T();
+ for(const[id,k]of[['tName','name'],['tTitle','title'],['tCourse','course'],['tRs','rs'],['tRate','rate'],['tStart','gStart'],['tEnd','gEnd'],['tT1','gT1'],['tT2','gT2'],['tH','h'],['tMinus','minus']])$(id).value=x[k]??'';
+ $('tRateBox').style.display=x.rs==='c'?'':'none';
+ $('tWd').innerHTML=[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" data-iwd="${w}"${x.gWd.includes(w)?' checked':''}><span>${WD[w]}</span></label>`).join('');
+ $('iSampleNote').style.display=I.sample?'':'none';
+}
+function iHol(){
+ $('iHolList').innerHTML=ihols().slice().sort((a,b)=>a.f<b.f?-1:1).map(h=>{const i=I.hol.indexOf(h);
+  return`<li><span>${esc(h.n)}</span><span>${esc(roc(h.f))}${h.t!==h.f?' – '+esc(roc(h.t)):''} ${i>=0?`<button class="x" type="button" data-ihdel="${i}" aria-label="刪除">×</button>`:''}</span></li>`}).join('');
+}
+function iSoft(){
+ const x=T(),days=genFor(x,ihols());
+ $('iCal').innerHTML=calHTML(days,x,'iday');
+ const inc=days.filter(d=>d.inc),skip=days.filter(d=>d.want&&!d.inc);
+ $('iCount').textContent=inc.length;$('iSkip').textContent=skip.length;
+ $('iPlan').textContent=inc.length*num(x.h);$('iSub').textContent=fmt(inc.length*num(x.h)*rateOf(x));
+ $('iSkipList').innerHTML=skipHTML(skip);
+ const te=tcheck(x.h,x.gT1,x.gT2,UNIT_I),tmsg=$('tTimeMsg');
+ tmsg.className=te?'err':'ok';tmsg.textContent=te||okMsg(x.h,x.gT1,x.gT2,UNIT_I);
+ $('tChips').innerHTML=I.ts.map((t,i)=>{const bad=iErrOne(t);return`<button type="button" data-tsel="${i}" aria-pressed="${i===I.cur}"${bad?` class="bad" title="${esc(bad)}"`:''}>${esc(t.name||'未命名講師')}</button>`}).join('')+'<button type="button" id="tAdd">＋ 新增講師</button>';
+ const fs=I.ts.map(tInfo);
+ $('iSumT').tBodies[0].innerHTML=I.ts.map((t,i)=>{const f=fs[i];return`<tr><td>${esc(t.name||'未命名')}</td><td>${esc(t.course)}</td><td>${f.plan}</td><td>${num(t.minus)}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td><td>${fmt(f.amt)}</td></tr>`}).join('');
+ $('iTot').textContent=fmt(fs.reduce((a,f)=>a+f.amt,0))+' 元';
+ $('iErr').textContent=iErrs().join('；');
+ iPaper();updateBlock();isave();
+}
+function iAll(){iForm();iHol();iSoft()}
+function iPaper(){
+ const sch=esc(I.school);
+ const sign=I.ts.map(t=>{const f=tInfo(t),tt=t.gT1&&t.gT2?`${t.gT1}～${t.gT2}`:'';
+  const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td></td><td>□是　□否</td></tr>`).join('');
+  return`<div class="pg"><p class="sch">${sch}</p><h1>內聘講師授課簽到單</h1>
+<p>事由：${esc(I.reason)}</p>
+<div class="meta"><p>講師姓名：<b>${esc(t.name)}</b></p><p>職稱：${esc(t.title)}</p><p>課程名稱：${esc(t.course)}</p><p>每節單價：${fmt(rateOf(t))} 元</p><p style="grid-column:1/-1">上課時間：${esc(period(t))}（每節 40 分鐘，每次 ${num(t.h)} 節）</p></div>
+<table><colgroup><col style="width:7%"><col style="width:22%"><col style="width:17%"><col style="width:8%"><col><col style="width:18%"></colgroup>
+<thead><tr><th>次</th><th>日期</th><th>上課時間</th><th>節數</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="6">尚無上課日</td></tr>'}</tbody></table>
+<p class="tally">授課統計：預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u></u>節，共計<u></u>節。</p>
+<div class="sg"><span>講師簽章：</span><span>核對組長簽章：</span></div></div>`}).join('');
+ const fs=I.ts.map(tInfo),tot=fs.reduce((a,f)=>a+f.amt,0),hrs=fs.reduce((a,f)=>a+f.act,0);
+ const rd=I.rdate?parse(I.rdate):null;
+ const roll=`<div class="pg"><p class="sch">${sch}</p><h1>內聘講師鐘點費印領清冊</h1>
+<p>事由：${esc(I.reason)}</p>
+<p class="dt">中華民國 ${rd?rd.getFullYear()-1911:'　　'} 年 ${rd?rd.getMonth()+1:'　　'} 月 ${rd?rd.getDate():'　　'} 日</p>
+<table><colgroup><col style="width:6%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:21%"><col style="width:6%"><col style="width:7%"><col style="width:9%"><col style="width:11%"><col></colgroup>
+<thead><tr><th>編號</th><th>職稱</th><th>姓名</th><th>課程名稱</th><th>授課日期及時間</th><th>節數</th><th>單價</th><th>金額</th><th>簽名或蓋章</th><th>備註</th></tr></thead><tbody>
+${I.ts.map((t,i)=>{const f=fs[i];return`<tr><td>${i+1}</td><td class="s">${esc(t.title)}</td><td>${esc(t.name)}</td><td class="s">${esc(t.course)}</td><td class="s l">${esc(period(t,1))}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td><td>${fmt(f.amt)}</td><td></td><td class="s">${num(t.minus)>0?`預定 ${f.plan} 節，扣除 ${num(t.minus)} 節`:''}</td></tr>`}).join('')}
+<tr><td colspan="5"><b>合計</b></td><td>${hrs}</td><td></td><td><b>${fmt(tot)}</b></td><td colspan="2"></td></tr>
+</tbody></table>
+<p>合計新臺幣 <b>${cnum(tot)}元整</b>（${fmt(tot)} 元）</p>
+<div class="foot">${['承辦人','單位主管','會計主任','校長'].map(x=>`<div>${x}</div>`).join('')}</div></div>`;
+ $('ipaper').innerHTML=(I.sel!=='roll'?sign:'')+(I.sel!=='sign'?roll:'');
+}
+function setMode(m){
+ mode=m==='int'?'int':'ext';
+ $('extView').hidden=mode!=='ext';$('intView').hidden=mode!=='int';
+ $('tabExt').setAttribute('aria-selected',mode==='ext');$('tabInt').setAttribute('aria-selected',mode==='int');
+ try{localStorage.setItem('receipt-mode',mode)}catch(e){}
+ try{history.replaceState(null,'',mode==='int'?'#internal':'#external')}catch(e){}
+ updateBlock();requestAnimationFrame(()=>fit());
+}
+{
+const IV=$('intView');
+IV.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='iSchool')I.school=t.value;else if(t.id==='iReason')I.reason=t.value;else if(t.id==='iRdate')I.rdate=t.value;
+ else if(t.id==='iSel')I.sel=t.value;
+ else if(t.dataset.ti){const f=t.dataset.ti,x=T();x[f]=t.value;
+  if(f==='gStart'||f==='gEnd')x.pick={};
+  if(f==='gT1'||f==='gT2'){const h=autoH(x.gT1,x.gT2,UNIT_I);if(h){x.h=h;$('tH').value=h}}
+  if(f==='rs'){if(t.value!=='c')x.rate=num(t.value);$('tRateBox').style.display=t.value==='c'?'':'none';$('tRate').value=x.rate}
+ }else return;
+ if(I.sample){I.sample=false;$('iSampleNote').style.display='none'}
+ iSoft();
+});
+IV.addEventListener('change',e=>{
+ const t=e.target;if(t.dataset.iwd===undefined)return;
+ const w=+t.dataset.iwd,x=T();x.gWd=t.checked?[...x.gWd,w]:x.gWd.filter(y=>y!==w);x.pick={};iSoft();
+});
+IV.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.iday){const x=T(),s=b.dataset.iday,d=genFor(x,ihols()).find(y=>y.s===s);if(!d)return;
+  const nv=!d.inc;if(nv===d.auto)delete x.pick[s];else x.pick[s]=nv;iSoft();return}
+ if(b.dataset.tsel!==undefined){I.cur=+b.dataset.tsel;iForm();iSoft();return}
+ if(b.dataset.ihdel!==undefined){I.hol.splice(+b.dataset.ihdel,1);I.ts.forEach(t=>t.pick={});iHol();iSoft();return}
+ switch(b.id){
+  case'tAdd':I.ts.push(newT(T()));I.cur=I.ts.length-1;iForm();iSoft();$('tName').focus();break;
+  case'tDel':{if(I.ts.length<2){toast('至少要保留一位講師。');break}
+   const n=T().name||'這位講師';I.ts.splice(I.cur,1);I.cur=Math.max(0,I.cur-1);iForm();iSoft();toast(`已刪除 ${n}。`);break}
+  case'iResetPick':T().pick={};iSoft();break;
+  case'ihAdd':{const n=$('ihName').value.trim(),f=$('ihFrom').value,t=$('ihTo').value||f;
+   if(!n||!f){toast('請填寫假日名稱與起始日期。');break}
+   I.hol.push({n,f:t<f?t:f,t:t<f?f:t});I.ts.forEach(x=>x.pick={});['ihName','ihFrom','ihTo'].forEach(k=>$(k).value='');iHol();iSoft();break}
+  case'iClear':I=I_BLANK();iAll();break;
+  case'iPrint':{const m=updateBlock();if(m){toast(m);break}
+   try{window.print()}catch(err){}
+   if(window.self!==window.top)toast('若沒有跳出列印視窗，請把 index.html 存到電腦，用瀏覽器開啟後再按列印。');break}
+ }
+});
+}
+
+const fit=()=>document.querySelectorAll('.pvbox').forEach(b=>{const w=b.clientWidth;if(w)b.firstElementChild.style.zoom=Math.min(1,w/794)});
+const ro=new ResizeObserver(fit);document.querySelectorAll('.pvbox').forEach(b=>ro.observe(b));
+const start=d=>{load(d);iload();all();iAll();
+ let m='ext';try{m=localStorage.getItem('receipt-mode')==='int'?'int':'ext'}catch(e){}
+ if(location.hash==='#internal')m='int';else if(location.hash==='#external')m='ext';
+ setMode(m)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
