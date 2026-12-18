@@ -803,7 +803,8 @@ function iSoft(){
  iPaper();updateBlock();isave();
 }
 function iAll(){iForm();iHol();iSoft()}
-function iPaper(){
+function iPaper(sel){
+ sel=sel||I.sel;
  const sch=esc(I.school);
  const sign=I.ts.map(t=>{const f=tInfo(t),tt=t.gT1&&t.gT2?`${t.gT1}～${t.gT2}`:'';
   const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td></td><td>□是　□否</td></tr>`).join('');
@@ -829,8 +830,21 @@ ${body}${('<tr>'+'<td></td>'.repeat(16)+'</tr>').repeat(pad)}
 </tbody></table>
 <p class="ex"><b>說明：</b> 鐘點費合計＝節數×單節鐘點費；保費合計＝各項保費政府補助及自付合計； 支出總額＝鐘點費合計＋各項保費政府補助；實發金額＝鐘點費合計－各項保費自付。</p>
 <div class="sig">${['承辦人','主任','出納組長','會計主任','校長'].map(x=>`<span>${x}</span>`).join('')}</div></div>`;
- $('ipaper').innerHTML=(I.sel!=='roll'?sign:'')+(I.sel!=='sign'?roll:'');
- const pw=I.sel==='sign'?794:1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
+ $('ipaper').innerHTML=(sel!=='roll'?sign:'')+(sel!=='sign'?roll:'');
+ pageSize(sel);
+ const pw=sel==='sign'?794:1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
+}
+// 列印紙張方向：只印清冊時整份橫式；簽到單直式
+function pageSize(sel){
+ let st=$('pageStyle');if(!st){st=document.createElement('style');st.id='pageStyle';document.head.appendChild(st)}
+ st.textContent=mode==='int'&&sel==='roll'?'@media print{@page{size:A4 landscape;margin:10mm}}':'';
+}
+const namedPages=()=>{try{return CSS.supports('page','roll')}catch(e){return false}};
+function iPrintNow(){
+ const go=()=>{try{window.print()}catch(err){}};
+ if(I.sel==='all'&&!namedPages()){ // 不支援直橫混排的瀏覽器：分兩次列印
+  iPaper('sign');go();iPaper('roll');go();iPaper();
+ }else go();
 }
 function setMode(m){
  mode=m==='int'?'int':'ext';
@@ -838,7 +852,7 @@ function setMode(m){
  $('tabExt').setAttribute('aria-selected',mode==='ext');$('tabInt').setAttribute('aria-selected',mode==='int');
  try{localStorage.setItem('receipt-mode',mode)}catch(e){}
  try{history.replaceState(null,'',mode==='int'?'#internal':'#external')}catch(e){}
- updateBlock();requestAnimationFrame(()=>fit());
+ pageSize(I?.sel);updateBlock();requestAnimationFrame(()=>fit());
 }
 {
 const IV=$('intView');
@@ -876,7 +890,7 @@ IV.addEventListener('click',e=>{
    I.hol.push({n,f:t<f?t:f,t:t<f?f:t});I.ts.forEach(x=>x.pick={});['ihName','ihFrom','ihTo'].forEach(k=>$(k).value='');iHol();iSoft();break}
   case'iClear':I=I_BLANK();iAll();break;
   case'iPrint':{const m=updateBlock();if(m){toast(m);break}
-   try{window.print()}catch(err){}
+   iPrintNow();
    if(window.self!==window.top)toast('若沒有跳出列印視窗，請把 index.html 存到電腦，用瀏覽器開啟後再按列印。');break}
  }
 });
