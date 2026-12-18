@@ -316,11 +316,11 @@ tr.bad input{border-color:var(--pink)}
 <section>
 <h2>內聘講師：基本資料 <small>一份清冊一個事由，可含多位講師</small></h2>
 <div class="grid">
+<div class="full"><label for="iBudget">預算科目（印在簽到單與印領清冊左上角）</label><input id="iBudget" placeholder="例如：應附代收款-1360170 代收款-課後社團"></div>
 <div><label for="iSchool">學校名稱</label><input id="iSchool"></div>
 <div><label for="iRdate">清冊日期</label><input id="iRdate" type="date"></div>
 <div class="full"><label for="iReason">事由（印在簽到單）</label><input id="iReason" placeholder="例如：115學年度第1學期課後社團內聘講師鐘點費"></div>
 <div class="full"><label for="iTtl">印領清冊標題</label><input id="iTtl"></div>
-<div class="full"><label for="iBudget">預算科目</label><input id="iBudget" placeholder="例如：應附代收款-1360170 代收款-課後社團"></div>
 <div><label for="iVisa">簽證號</label><input id="iVisa" autocomplete="off"></div>
 </div>
 <p class="note">清冊標題留空時會依清冊日期自動產生，例如「民族國小 115學年度 1月份 內聘講師 鐘點費印領清冊」。</p>
@@ -808,7 +808,7 @@ function iPaper(sel){
  const sch=esc(I.school);
  const sign=I.ts.map(t=>{const f=tInfo(t),tt=t.gT1&&t.gT2?`${t.gT1}～${t.gT2}`:'';
   const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td></td><td>□是　□否</td></tr>`).join('');
-  return`<div class="pg"><p class="sch">${sch}</p><h1>內聘講師授課簽到單</h1>
+  return`<div class="pg"><p style="font-size:14px;margin-bottom:10px">預算科目：${esc(I.budget)}</p><p class="sch">${sch}</p><h1>內聘講師授課簽到單</h1>
 <p>事由：${esc(I.reason)}</p>
 <div class="meta"><p>講師姓名：<b>${esc(t.name)}</b></p><p>職稱：${esc(t.title)}</p><p>課程名稱：${esc(t.course)}</p><p>每節單價：${fmt(rateOf(t))} 元</p><p style="grid-column:1/-1">上課時間：${esc(period(t))}（每節 40 分鐘，每次 ${num(t.h)} 節）</p></div>
 <table><colgroup><col style="width:7%"><col style="width:22%"><col style="width:17%"><col style="width:8%"><col><col style="width:18%"></colgroup>
