@@ -144,9 +144,22 @@ tr.bad input{border-color:var(--pink)}
 #ipaper .foot{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #000;margin-top:18px}
 #ipaper .foot div{border-left:1px solid #000;text-align:center;padding:4px 0 60px;font-size:14px;font-weight:700}
 #ipaper .foot div:first-child{border-left:0}
+#ipaper .pg{width:794px;margin-inline:auto}
+#ipaper .pg.roll{width:1123px;min-height:794px;padding:36px 40px;font-family:"Noto Serif TC","PMingLiU","新細明體",serif}
+#ipaper .roll .hd{font-size:16px;margin:0 0 2px}
+#ipaper .roll .hd u{display:inline-block;min-width:7em;text-decoration:none;border-bottom:1px solid #000}
+#ipaper .roll h1{font-size:25px;letter-spacing:0;margin:12px 0 14px}
+#ipaper .roll table{border:1.5px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#ipaper .roll th{background:#1f4e79;color:#fff;font-size:12.5px;line-height:1.35;border:1px solid #9db3c9;white-space:normal;padding:3px 2px}
+#ipaper .roll th small{font-size:9.5px;font-weight:400;display:block}
+#ipaper .roll td{height:25px;font-size:13px;padding:0 4px}
+#ipaper .roll tr.t td{font-weight:700}
+#ipaper .roll .ex{font-size:12.5px;margin-top:10px}
+#ipaper .roll .sig{display:flex;justify-content:space-around;margin-top:42px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
 @media print{
  @page{size:A4 portrait;margin:12mm}
+ @page roll{size:A4 landscape;margin:10mm}
  body,main{background:#fff;padding:0!important}
  header,nav.tabs,.wrap>div:first-child,.pvbar,#toast{display:none!important}
  .wrap,.pv,.pvbox,aside{display:block;padding:0;margin:0;max-height:none;overflow:visible;background:#fff;position:static}
@@ -161,6 +174,8 @@ tr.bad input{border-color:var(--pink)}
  #ipaper{width:auto;zoom:1!important}
  #ipaper .pg{padding:0;min-height:0;margin:0}
  #ipaper .pg+.pg{break-before:page}
+ #ipaper .pg.roll{width:auto;min-height:0;padding:0;page:roll}
+ #ipaper .roll td{height:24px}
  #ipaper th,#ipaper td{height:30px}
 }
 </style>
@@ -303,8 +318,12 @@ tr.bad input{border-color:var(--pink)}
 <div class="grid">
 <div><label for="iSchool">學校名稱</label><input id="iSchool"></div>
 <div><label for="iRdate">清冊日期</label><input id="iRdate" type="date"></div>
-<div class="full"><label for="iReason">事由</label><input id="iReason" placeholder="例如：115學年度第1學期課後社團內聘講師鐘點費"></div>
+<div class="full"><label for="iReason">事由（印在簽到單）</label><input id="iReason" placeholder="例如：115學年度第1學期課後社團內聘講師鐘點費"></div>
+<div class="full"><label for="iTtl">印領清冊標題</label><input id="iTtl"></div>
+<div class="full"><label for="iBudget">預算科目</label><input id="iBudget" placeholder="例如：應附代收款-1360170 代收款-課後社團"></div>
+<div><label for="iVisa">簽證號</label><input id="iVisa" autocomplete="off"></div>
 </div>
+<p class="note">清冊標題留空時會依清冊日期自動產生，例如「民族國小 115學年度 1月份 內聘講師 鐘點費印領清冊」。</p>
 <p class="note" id="iSampleNote">目前為範例資料，直接改寫即可；按最下方「清空重填」從空白開始。</p>
 </section>
 
@@ -346,6 +365,20 @@ tr.bad input{border-color:var(--pink)}
 <div><label for="tMinus">扣除未上課節數</label><input id="tMinus" data-ti="minus" type="number" min="0" step="1" inputmode="numeric"></div>
 </div>
 <p class="note">簽到單上的「扣除未上課節數、共計節數」保留空白給組長手寫。組長核對後把扣除節數填在這裡，印領清冊就會用「預定節數－扣除節數」計算金額。</p>
+<details>
+<summary>保費（勞保、健保、勞退、補充保費；沒有就留 0）</summary>
+<div class="grid">
+<div><label for="tD">勞保費 政府補助（D）</label><input id="tD" data-ti="ins.D" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tE">勞保費 自付（E）</label><input id="tE" data-ti="ins.E" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tF">健保費 政府補助（F）</label><input id="tF" data-ti="ins.F" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tG">健保費 自付（G）</label><input id="tG" data-ti="ins.G" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tH2">勞工退休金 政府補助（H）</label><input id="tH2" data-ti="ins.H" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tI">勞工退休金 自付（I）</label><input id="tI" data-ti="ins.I" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tJ">補充保費 政府補助（J）</label><input id="tJ" data-ti="ins.J" type="number" min="0" inputmode="numeric"></div>
+<div><label for="tK">補充保費 自付（K）</label><input id="tK" data-ti="ins.K" type="number" min="0" inputmode="numeric"></div>
+</div>
+<p class="note">支付總額＝鐘點費合計＋各項保費政府補助；實發金額＝鐘點費合計－各項保費自付。有補充保費時必須填簽證號才能列印。</p>
+</details>
 <div class="row" style="margin-top:14px">
 <button id="iResetPick" type="button">還原自動排除</button>
 <button id="tDel" type="button">刪除這位講師</button>
@@ -365,7 +398,7 @@ tr.bad input{border-color:var(--pink)}
 
 <section>
 <h2>印領清冊彙總</h2>
-<div class="scroll"><table id="iSumT"><thead><tr><th>講師</th><th>課程</th><th>預定節數</th><th>扣除</th><th>實際節數</th><th>單價</th><th>金額</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table id="iSumT"><thead><tr><th>講師</th><th>課程</th><th>預定節數</th><th>扣除</th><th>實際節數</th><th>單價</th><th>鐘點費</th><th>實發金額</th></tr></thead><tbody></tbody></table></div>
 <div class="tot"><span>鐘點費合計</span><b id="iTot">0</b></div>
 <p class="err" id="iErr"></p>
 <div class="row" style="margin-top:16px"><button id="iClear" type="button">清空重填</button></div>
@@ -374,7 +407,7 @@ tr.bad input{border-color:var(--pink)}
 
 <aside>
 <div class="pv">
-<div class="pvbar"><strong>A4 預覽</strong><div class="row"><select id="iSel" aria-label="列印內容" style="width:auto"><option value="all">簽到單＋印領清冊</option><option value="sign">只印簽到單</option><option value="roll">只印印領清冊</option></select><button class="go" id="iPrint" type="button">列印</button></div></div>
+<div class="pvbar"><strong>A4 預覽</strong><div class="row"><select id="iSel" aria-label="列印內容" style="width:auto"><option value="all">簽到單＋印領清冊</option><option value="sign">只印簽到單</option><option value="roll">只印印領清冊（橫式）</option></select><button class="go" id="iPrint" type="button">列印</button></div></div>
 <div class="pvbox"><div id="ipaper" class="paperx"></div><div class="noprint"></div></div>
 </div>
 </aside>
@@ -699,11 +732,11 @@ $('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if
 
 // ---------- 內聘講師 ----------
 const IKEY='receipt-internal-v1';
-const newT=p=>({name:'',title:'教師',course:'',gStart:p?.gStart||'',gEnd:p?.gEnd||'',gWd:p?[...p.gWd]:[],gT1:p?.gT1||'',gT2:p?.gT2||'',h:p?.h??1,rs:'405',rate:405,pick:{},minus:0});
-const I_SAMPLE={school:'嘉義市東區民族國民小學',reason:'115學年度第1學期課後社團內聘講師鐘點費',rdate:'2027-01-20',hol:[],cur:0,sel:'all',sample:true,ts:[
+const newT=p=>({name:'',title:'教師',course:'',gStart:p?.gStart||'',gEnd:p?.gEnd||'',gWd:p?[...p.gWd]:[],gT1:p?.gT1||'',gT2:p?.gT2||'',h:p?.h??1,rs:'405',rate:405,pick:{},minus:0,ins:{}});
+const I_SAMPLE={school:'嘉義市東區民族國民小學',reason:'115學年度第1學期課後社團內聘講師鐘點費',rdate:'2027-01-20',ttl:'',budget:'應附代收款-1360170 代收款-課後社團',visa:'',hol:[],cur:0,sel:'all',sample:true,ts:[
  {name:'陳美玲',title:'教師',course:'書法社',gStart:'2026-09-01',gEnd:'2027-01-20',gWd:[3],gT1:'13:30',gT2:'14:10',h:1,rs:'405',rate:405,pick:{},minus:0},
  {name:'林志明',title:'教師兼體育組長',course:'桌球社',gStart:'2026-09-01',gEnd:'2027-01-20',gWd:[4],gT1:'13:30',gT2:'15:00',h:2,rs:'486',rate:486,pick:{},minus:0}]};
-const I_BLANK=()=>({school:'嘉義市東區民族國民小學',reason:'',rdate:today(),hol:[],cur:0,sel:'all',sample:false,ts:[newT()]});
+const I_BLANK=()=>({school:'嘉義市東區民族國民小學',reason:'',rdate:today(),ttl:'',budget:'',visa:'',hol:[],cur:0,sel:'all',sample:false,ts:[newT()]});
 let I;
 function iload(){
  let s=null;try{s=JSON.parse(localStorage.getItem(IKEY))}catch(e){}
@@ -728,7 +761,11 @@ function iErrOne(t){
  if(num(t.minus)<0||num(t.minus)>f.plan)e.push('扣除節數不可大於預定節數');
  return e.join('；');
 }
-const iErrs=()=>I.ts.map((t,i)=>{const e=iErrOne(t);return e?`${t.name||'第 '+(i+1)+' 位講師'}：${e}`:''}).filter(Boolean);
+const K8=[...'DEFGHIJK'];
+function insOf(t,C){const o=t.ins||{},v={};K8.forEach(k=>v[k]=num(o[k]));v.L=K8.reduce((a,k)=>a+v[k],0);v.C=C;v.M=C+v.D+v.F+v.H+v.J;v.N=C-v.E-v.G-v.I-v.K;return v}
+const iErrs=()=>{const out=I.ts.map((t,i)=>{const e=iErrOne(t);return e?`${t.name||'第 '+(i+1)+' 位講師'}：${e}`:''}).filter(Boolean);
+ if(I.ts.some(t=>num(t.ins?.J)>0||num(t.ins?.K)>0)&&!String(I.visa||'').trim())out.push('有補充保費，請填寫簽證號');return out};
+const autoTtl=()=>{const d=I.rdate?parse(I.rdate):new Date(),y=d.getFullYear()-1911,m=d.getMonth()+1;return`民族國小 ${m>=8?y:y-1}學年度 ${m}月份 內聘講師 鐘點費印領清冊`};
 const wdTxt=w=>[...w].sort((a,b)=>(a||7)-(b||7)).map(x=>WD[x]).join('、');
 const sd=s=>roc(s).slice(0,-3);
 const period=(t,short)=>{const d=tInfo(t).d;if(!d.length)return'';
@@ -737,6 +774,8 @@ const period=(t,short)=>{const d=tInfo(t).d;if(!d.length)return'';
 
 function iForm(){
  $('iSchool').value=I.school;$('iReason').value=I.reason;$('iRdate').value=I.rdate;$('iSel').value=I.sel;
+ $('iTtl').value=I.ttl||'';$('iTtl').placeholder=autoTtl();$('iBudget').value=I.budget||'';$('iVisa').value=I.visa||'';
+ K8.forEach(k=>$(k==='H'?'tH2':'t'+k).value=num((T().ins||{})[k]));
  const x=T();
  for(const[id,k]of[['tName','name'],['tTitle','title'],['tCourse','course'],['tRs','rs'],['tRate','rate'],['tStart','gStart'],['tEnd','gEnd'],['tT1','gT1'],['tT2','gT2'],['tH','h'],['tMinus','minus']])$(id).value=x[k]??'';
  $('tRateBox').style.display=x.rs==='c'?'':'none';
@@ -758,7 +797,7 @@ function iSoft(){
  tmsg.className=te?'err':'ok';tmsg.textContent=te||okMsg(x.h,x.gT1,x.gT2,UNIT_I);
  $('tChips').innerHTML=I.ts.map((t,i)=>{const bad=iErrOne(t);return`<button type="button" data-tsel="${i}" aria-pressed="${i===I.cur}"${bad?` class="bad" title="${esc(bad)}"`:''}>${esc(t.name||'未命名講師')}</button>`}).join('')+'<button type="button" id="tAdd">＋ 新增講師</button>';
  const fs=I.ts.map(tInfo);
- $('iSumT').tBodies[0].innerHTML=I.ts.map((t,i)=>{const f=fs[i];return`<tr><td>${esc(t.name||'未命名')}</td><td>${esc(t.course)}</td><td>${f.plan}</td><td>${num(t.minus)}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td><td>${fmt(f.amt)}</td></tr>`}).join('');
+ $('iSumT').tBodies[0].innerHTML=I.ts.map((t,i)=>{const f=fs[i];return`<tr><td>${esc(t.name||'未命名')}</td><td>${esc(t.course)}</td><td>${f.plan}</td><td>${num(t.minus)}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td><td>${fmt(f.amt)}</td><td>${fmt(insOf(t,f.amt).N)}</td></tr>`}).join('');
  $('iTot').textContent=fmt(fs.reduce((a,f)=>a+f.amt,0))+' 元';
  $('iErr').textContent=iErrs().join('；');
  iPaper();updateBlock();isave();
@@ -776,18 +815,22 @@ function iPaper(){
 <p class="tally">授課統計：預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u></u>節，共計<u></u>節。</p>
 <div class="sg"><span>講師簽章：</span><span>核對組長簽章：</span></div></div>`}).join('');
  const fs=I.ts.map(tInfo),tot=fs.reduce((a,f)=>a+f.amt,0),hrs=fs.reduce((a,f)=>a+f.act,0);
- const rd=I.rdate?parse(I.rdate):null;
- const roll=`<div class="pg"><p class="sch">${sch}</p><h1>內聘講師鐘點費印領清冊</h1>
-<p>事由：${esc(I.reason)}</p>
-<p class="dt">中華民國 ${rd?rd.getFullYear()-1911:'　　'} 年 ${rd?rd.getMonth()+1:'　　'} 月 ${rd?rd.getDate():'　　'} 日</p>
-<table><colgroup><col style="width:6%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:21%"><col style="width:6%"><col style="width:7%"><col style="width:9%"><col style="width:11%"><col></colgroup>
-<thead><tr><th>編號</th><th>職稱</th><th>姓名</th><th>課程名稱</th><th>授課日期及時間</th><th>節數</th><th>單價</th><th>金額</th><th>簽名或蓋章</th><th>備註</th></tr></thead><tbody>
-${I.ts.map((t,i)=>{const f=fs[i];return`<tr><td>${i+1}</td><td class="s">${esc(t.title)}</td><td>${esc(t.name)}</td><td class="s">${esc(t.course)}</td><td class="s l">${esc(period(t,1))}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td><td>${fmt(f.amt)}</td><td></td><td class="s">${num(t.minus)>0?`預定 ${f.plan} 節，扣除 ${num(t.minus)} 節`:''}</td></tr>`}).join('')}
-<tr><td colspan="5"><b>合計</b></td><td>${hrs}</td><td></td><td><b>${fmt(tot)}</b></td><td colspan="2"></td></tr>
+ const vs=I.ts.map((t,i)=>insOf(t,fs[i].amt)),sumk=k=>vs.reduce((a,v)=>a+v[k],0);
+ const cols=['C',...K8,'L','M','N'];
+ const body=I.ts.map((t,i)=>{const f=fs[i],v=vs[i];return`<tr><td>${esc(t.name)}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td>${cols.map(k=>`<td>${fmt(v[k])}</td>`).join('')}<td class="s">${num(t.minus)>0?`預定 ${f.plan} 節，扣除未上課 ${num(t.minus)} 節`:''}</td></tr>`}).join('');
+ const pad=Math.max(0,8-I.ts.length);
+ const roll=`<div class="pg roll"><p class="hd">預算科目：${esc(I.budget)}</p><p class="hd">簽證號：${I.visa?esc(I.visa):'<u></u>'}</p>
+<h1>${esc(I.ttl||autoTtl())}</h1>
+<table><colgroup><col style="width:11%"><col style="width:5%"><col style="width:6.5%"><col style="width:7%">${'<col style="width:4.6%">'.repeat(8)}<col style="width:7%"><col style="width:7%"><col style="width:7%"><col></colgroup>
+<thead><tr><th rowspan="2">姓名</th><th rowspan="2">A<br>節數</th><th rowspan="2">B<br>單節鐘點費</th><th rowspan="2"><small>C = A × B</small>合計</th><th colspan="2">勞保費</th><th colspan="2">健保費</th><th colspan="2">勞工退休金</th><th colspan="2">補充保費</th><th rowspan="2">保費合計<br>L<small>=D+E+F+G<br>+H+I+J+K</small></th><th rowspan="2"><small>M = C+D+F+H+J</small>支付總額</th><th rowspan="2"><small>N = C-E-G-I-K</small>實發金額</th><th rowspan="2">備註</th></tr>
+<tr>${K8.map((k,i)=>`<th>${k}<br>${i%2?'自付':'政府補助'}</th>`).join('')}</tr></thead><tbody>
+${body}${('<tr>'+'<td></td>'.repeat(16)+'</tr>').repeat(pad)}
+<tr class="t"><td>合計</td><td>${hrs}</td><td></td>${cols.map(k=>`<td>${fmt(sumk(k))}</td>`).join('')}<td></td></tr>
 </tbody></table>
-<p>合計新臺幣 <b>${cnum(tot)}元整</b>（${fmt(tot)} 元）</p>
-<div class="foot">${['承辦人','單位主管','會計主任','校長'].map(x=>`<div>${x}</div>`).join('')}</div></div>`;
+<p class="ex"><b>說明：</b> 鐘點費合計＝節數×單節鐘點費；保費合計＝各項保費政府補助及自付合計； 支出總額＝鐘點費合計＋各項保費政府補助；實發金額＝鐘點費合計－各項保費自付。</p>
+<div class="sig">${['承辦人','主任','出納組長','會計主任','校長'].map(x=>`<span>${x}</span>`).join('')}</div></div>`;
  $('ipaper').innerHTML=(I.sel!=='roll'?sign:'')+(I.sel!=='sign'?roll:'');
+ const pw=I.sel==='sign'?794:1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
 }
 function setMode(m){
  mode=m==='int'?'int':'ext';
@@ -803,6 +846,8 @@ IV.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='iSchool')I.school=t.value;else if(t.id==='iReason')I.reason=t.value;else if(t.id==='iRdate')I.rdate=t.value;
  else if(t.id==='iSel')I.sel=t.value;
+ else if(t.id==='iTtl')I.ttl=t.value;else if(t.id==='iBudget')I.budget=t.value;else if(t.id==='iVisa')I.visa=t.value;
+ else if(t.dataset.ti?.startsWith('ins.')){const x=T();x.ins={...(x.ins||{}),[t.dataset.ti.slice(4)]:t.value}}
  else if(t.dataset.ti){const f=t.dataset.ti,x=T();x[f]=t.value;
   if(f==='gStart'||f==='gEnd')x.pick={};
   if(f==='gT1'||f==='gT2'){const h=autoH(x.gT1,x.gT2,UNIT_I);if(h){x.h=h;$('tH').value=h}}
@@ -837,7 +882,7 @@ IV.addEventListener('click',e=>{
 });
 }
 
-const fit=()=>document.querySelectorAll('.pvbox').forEach(b=>{const w=b.clientWidth;if(w)b.firstElementChild.style.zoom=Math.min(1,w/794)});
+function fit(){document.querySelectorAll('.pvbox').forEach(b=>{const w=b.clientWidth,e=b.firstElementChild;if(w)e.style.zoom=Math.min(1,w/(+e.dataset.w||794))})}
 const ro=new ResizeObserver(fit);document.querySelectorAll('.pvbox').forEach(b=>ro.observe(b));
 const start=d=>{load(d);iload();all();iAll();
  let m='ext';try{m=localStorage.getItem('receipt-mode')==='int'?'int':'ext'}catch(e){}
