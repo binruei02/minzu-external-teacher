@@ -155,14 +155,17 @@ tr.bad input{border-color:var(--pink)}
 #ipaper .roll td{height:25px;font-size:13px;padding:0 4px}
 #ipaper .roll tr.t td{font-weight:700}
 #ipaper .roll .ex{font-size:12.5px;margin-top:10px}
-#ipaper .sgn h1{margin:6px 0 10px}
-#ipaper .sgn td{height:21px;font-size:12.5px}
-#ipaper .sgn .sig{margin-top:30px}
+#ipaper .pg.roll.port{width:794px;min-height:1123px;padding:40px 36px}
+#ipaper .sgn h1{font-size:21px;margin:10px 0 12px}
+#ipaper .sgn td{height:26px}
+#ipaper .sgn .sig{margin-top:40px;font-size:16px}
 #ipaper .roll .ex u.ln{display:inline-block;min-width:4em;text-decoration:none;border-bottom:1px solid #000;margin:0 4px}
 #ipaper .roll .sig{display:flex;justify-content:space-around;margin-top:42px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
 @media print{
  @page{size:A4 portrait;margin:12mm}
+ @page port{size:A4 portrait;margin:12mm}
+ @page land{size:A4 landscape;margin:10mm}
  body,main{background:#fff;padding:0!important}
  header,nav.tabs,.wrap>div:first-child,.pvbar,#toast{display:none!important}
  .wrap,.pv,.pvbox,aside{display:block;padding:0;margin:0;max-height:none;overflow:visible;background:#fff;position:static}
@@ -174,12 +177,14 @@ tr.bad input{border-color:var(--pink)}
  #paper .sigs span{padding:9px 0 3px}
  #paper .dt{margin:12px 0 12px}
  #paper .ckb{break-inside:avoid}
- #ipaper{width:auto;zoom:1!important}
+ #ipaper{width:auto!important;zoom:1!important}
  #ipaper .pg{padding:0;min-height:0;margin:0}
  #ipaper .pg+.pg{break-before:page}
  #ipaper .pg.roll{width:auto;min-height:0;padding:0}
  #ipaper .roll td{height:24px}
- #ipaper .sgn td{height:20px}
+ #ipaper .sgn td{height:24px}
+ #ipaper .pg.roll.port{width:auto;min-height:0;padding:0;page:port}
+ #ipaper .pg.roll:not(.port){page:land}
  #ipaper th,#ipaper td{height:30px}
 }
 </style>
@@ -815,9 +820,9 @@ function iPaper(sel){
  const rollTtl=I.ttl||autoTtl(),signTtl=/印領清冊\s*$/.test(rollTtl)?rollTtl.replace(/印領清冊\s*$/,'簽到表'):rollTtl+' 簽到表';
  const sign=I.ts.map(t=>{const f=tInfo(t),tt=t.gT1&&t.gT2?`${t.gT1}～${t.gT2}`:'';
   const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td>${fmt(rateOf(t))}</td><td></td><td>□是　□否</td></tr>`).join('');
-  return`<div class="pg roll sgn">${hd}
+  return`<div class="pg roll sgn port">${hd}
 <h1>${esc(signTtl)}</h1>
-<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:15%"><col style="width:13%"><col style="width:7%"><col style="width:9%"><col><col style="width:14%"></colgroup>
+<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:16%"><col style="width:15%"><col style="width:6%"><col style="width:11%"><col><col style="width:14%"></colgroup>
 <thead><tr><th>次</th><th>姓名</th><th>日期</th><th>上課時間</th><th>A<br>節數</th><th>B<br>單節鐘點費</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="8">尚無上課日</td></tr>'}
 <tr class="t"><td colspan="4">合計</td><td>${f.plan}</td><td colspan="3"></td></tr></tbody></table>
 <p class="ex"><b>授課統計：</b> 預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u class="ln"></u>節，共計<u class="ln"></u>節。（課程：${esc(t.course)}；每節 40 分鐘）</p>
@@ -839,16 +844,18 @@ ${body}${('<tr>'+'<td></td>'.repeat(16)+'</tr>').repeat(pad)}
 ${sigRow}</div>`;
  $('ipaper').innerHTML=(sel!=='roll'?sign:'')+(sel!=='sign'?roll:'');
  pageSize(sel);
- const pw=1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
+ const pw=sel==='sign'?794:1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
 }
 // 列印紙張方向：只印清冊時整份橫式；簽到單直式
 function pageSize(sel){
  let st=$('pageStyle');if(!st){st=document.createElement('style');st.id='pageStyle';document.head.appendChild(st)}
- st.textContent=mode==='int'?'@media print{@page{size:A4 landscape;margin:10mm}}':'';
+ st.textContent=mode!=='int'||sel==='all'?'':`@media print{@page{size:A4 ${sel==='roll'?'landscape;margin:10mm':'portrait;margin:12mm'}}}`;
 }
+const namedPages=()=>{try{return CSS.supports('page','port')}catch(e){return false}};
 function iPrintNow(){
  const go=()=>{try{window.print()}catch(err){}};
- go();
+ if(I.sel==='all'&&!namedPages()){iPaper('sign');go();iPaper('roll');go();iPaper()} // 不支援直橫混排：簽到表、清冊分兩次列印
+ else go();
 }
 function setMode(m){
  mode=m==='int'?'int':'ext';
