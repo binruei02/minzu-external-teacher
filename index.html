@@ -155,10 +155,18 @@ tr.bad input{border-color:var(--pink)}
 #ipaper .roll td{height:25px;font-size:13px;padding:0 4px}
 #ipaper .roll tr.t td{font-weight:700}
 #ipaper .roll .ex{font-size:12.5px;margin-top:10px}
-#ipaper .pg.roll.port{width:794px;min-height:1123px;padding:40px 36px}
-#ipaper .sgn h1{font-size:21px;margin:10px 0 12px}
-#ipaper .sgn td{height:34px;white-space:nowrap}
-#ipaper .sgn .sig{margin-top:40px;font-size:16px}
+/* 簽到表：字型、大小與版面比照領據 */
+#ipaper .pg.sgn{width:794px;min-height:1123px;padding:40px 46px;font:15px/1.6 "DFKai-SB","BiauKai","標楷體","Noto Serif TC","PMingLiU",serif}
+#ipaper .sgn .hd{font-size:15px;margin:0}
+#ipaper .sgn .hd u{display:inline-block;min-width:7em;text-decoration:none;border-bottom:1px solid #000}
+#ipaper .sgn h1{font-size:28px;text-align:center;margin:14px 0 16px;letter-spacing:2px}
+#ipaper .sgn table{border:1.5px solid #000;margin:10px 0 12px}
+#ipaper .sgn th{font-size:14px;font-weight:700;height:34px;padding:0 4px;white-space:nowrap}
+#ipaper .sgn td{font-size:15px;height:34px;padding:0 4px;white-space:nowrap}
+#ipaper .sgn tr.t td{font-weight:700}
+#ipaper .sgn .tally{font-size:15px;line-height:1.8;margin:6px 0 0}
+#ipaper .sgn .tally u{display:inline-block;min-width:4em;text-decoration:none;border-bottom:1.5px solid #000;margin:0 4px}
+#ipaper .sgn .sig{display:flex;justify-content:space-around;margin-top:36px;font-size:15px}
 #ipaper .roll .ex u.ln{display:inline-block;min-width:4em;text-decoration:none;border-bottom:1px solid #000;margin:0 4px}
 #ipaper .roll .sig{display:flex;justify-content:space-around;margin-top:42px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
@@ -182,10 +190,10 @@ tr.bad input{border-color:var(--pink)}
  #ipaper .pg+.pg{break-before:page}
  #ipaper .pg.roll{width:auto;min-height:0;padding:0}
  #ipaper .roll td{height:24px}
- #ipaper .sgn td{height:32px}
- #ipaper .pg.roll.port{width:auto;min-height:0;padding:0;page:port}
- #ipaper .pg.roll:not(.port){page:land}
  #ipaper th,#ipaper td{height:30px}
+ #ipaper .pg.sgn{width:auto;min-height:0;padding:0;page:port}
+ #ipaper .pg.roll{page:land}
+ #ipaper .sgn th,#ipaper .sgn td{height:31px}
 }
 </style>
 </head>
@@ -820,12 +828,13 @@ function iPaper(sel){
  const rollTtl=I.ttl||autoTtl(),signTtl=/印領清冊\s*$/.test(rollTtl)?rollTtl.replace(/印領清冊\s*$/,'簽到表'):rollTtl+' 簽到表';
  const sign=I.ts.map(t=>{const f=tInfo(t),tt=t.gT1&&t.gT2?`${t.gT1}～${t.gT2}`:'';
   const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td>${fmt(rateOf(t))}</td><td></td><td>□是　□否</td></tr>`).join('');
-  return`<div class="pg roll sgn port">${hd}
+  return`<div class="pg sgn">${hd}
 <h1>${esc(signTtl)}</h1>
-<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:18%"><col style="width:16%"><col style="width:6%"><col style="width:10%"><col><col style="width:14%"></colgroup>
-<thead><tr><th>次</th><th>姓名</th><th>日期</th><th>上課時間</th><th>A<br>節數</th><th>B<br>單節鐘點費</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="8">尚無上課日</td></tr>'}
+<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:19%"><col style="width:16%"><col style="width:7%"><col style="width:12%"><col><col style="width:14%"></colgroup>
+<thead><tr><th>次</th><th>姓名</th><th>日期</th><th>上課時間</th><th>節數</th><th>單節鐘點費</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="8">尚無上課日</td></tr>'}
 <tr class="t"><td colspan="4">合計</td><td>${f.plan}</td><td colspan="3"></td></tr></tbody></table>
-<p class="ex"><b>授課統計：</b> 預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u class="ln"></u>節，共計<u class="ln"></u>節。（課程：${esc(t.course)}；每節 40 分鐘）</p>
+<p class="tally">授課統計：預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u></u>節，共計<u></u>節。</p>
+<p class="tally">課程名稱：${esc(t.course)}（每節 40 分鐘）</p>
 ${sigRow}</div>`}).join('');
  const fs=I.ts.map(tInfo),tot=fs.reduce((a,f)=>a+f.amt,0),hrs=fs.reduce((a,f)=>a+f.act,0);
  const vs=I.ts.map((t,i)=>insOf(t,fs[i].amt)),sumk=k=>vs.reduce((a,v)=>a+v[k],0);
