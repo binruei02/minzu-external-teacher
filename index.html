@@ -155,11 +155,14 @@ tr.bad input{border-color:var(--pink)}
 #ipaper .roll td{height:25px;font-size:13px;padding:0 4px}
 #ipaper .roll tr.t td{font-weight:700}
 #ipaper .roll .ex{font-size:12.5px;margin-top:10px}
+#ipaper .sgn h1{margin:6px 0 10px}
+#ipaper .sgn td{height:21px;font-size:12.5px}
+#ipaper .sgn .sig{margin-top:30px}
+#ipaper .roll .ex u.ln{display:inline-block;min-width:4em;text-decoration:none;border-bottom:1px solid #000;margin:0 4px}
 #ipaper .roll .sig{display:flex;justify-content:space-around;margin-top:42px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pink);color:#fff;padding:12px 18px;border-radius:10px;max-width:min(92vw,520px);display:none;z-index:9}
 @media print{
  @page{size:A4 portrait;margin:12mm}
- @page roll{size:A4 landscape;margin:10mm}
  body,main{background:#fff;padding:0!important}
  header,nav.tabs,.wrap>div:first-child,.pvbar,#toast{display:none!important}
  .wrap,.pv,.pvbox,aside{display:block;padding:0;margin:0;max-height:none;overflow:visible;background:#fff;position:static}
@@ -174,8 +177,9 @@ tr.bad input{border-color:var(--pink)}
  #ipaper{width:auto;zoom:1!important}
  #ipaper .pg{padding:0;min-height:0;margin:0}
  #ipaper .pg+.pg{break-before:page}
- #ipaper .pg.roll{width:auto;min-height:0;padding:0;page:roll}
+ #ipaper .pg.roll{width:auto;min-height:0;padding:0}
  #ipaper .roll td{height:24px}
+ #ipaper .sgn td{height:20px}
  #ipaper th,#ipaper td{height:30px}
 }
 </style>
@@ -407,7 +411,7 @@ tr.bad input{border-color:var(--pink)}
 
 <aside>
 <div class="pv">
-<div class="pvbar"><strong>A4 預覽</strong><div class="row"><select id="iSel" aria-label="列印內容" style="width:auto"><option value="all">簽到單＋印領清冊</option><option value="sign">只印簽到單</option><option value="roll">只印印領清冊（橫式）</option></select><button class="go" id="iPrint" type="button">列印</button></div></div>
+<div class="pvbar"><strong>A4 預覽</strong><div class="row"><select id="iSel" aria-label="列印內容" style="width:auto"><option value="all">簽到單＋印領清冊</option><option value="sign">只印簽到單</option><option value="roll">只印印領清冊</option></select><button class="go" id="iPrint" type="button">列印</button></div></div>
 <div class="pvbox"><div id="ipaper" class="paperx"></div><div class="noprint"></div></div>
 </div>
 </aside>
@@ -806,21 +810,24 @@ function iAll(){iForm();iHol();iSoft()}
 function iPaper(sel){
  sel=sel||I.sel;
  const sch=esc(I.school);
+ const hd=`<p class="hd">預算科目：${esc(I.budget)}</p><p class="hd">簽證號：${I.visa?esc(I.visa):'<u></u>'}</p>`;
+ const sigRow=`<div class="sig">${['承辦人','主任','出納組長','會計主任','校長'].map(x=>`<span>${x}</span>`).join('')}</div>`;
+ const rollTtl=I.ttl||autoTtl(),signTtl=/印領清冊\s*$/.test(rollTtl)?rollTtl.replace(/印領清冊\s*$/,'簽到表'):rollTtl+' 簽到表';
  const sign=I.ts.map(t=>{const f=tInfo(t),tt=t.gT1&&t.gT2?`${t.gT1}～${t.gT2}`:'';
-  const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td></td><td>□是　□否</td></tr>`).join('');
-  return`<div class="pg"><p style="font-size:14px;margin-bottom:10px">預算科目：${esc(I.budget)}</p><p class="sch">${sch}</p><h1>內聘講師授課簽到單</h1>
-<p>事由：${esc(I.reason)}</p>
-<div class="meta"><p>講師姓名：<b>${esc(t.name)}</b></p><p>職稱：${esc(t.title)}</p><p>課程名稱：${esc(t.course)}</p><p>每節單價：${fmt(rateOf(t))} 元</p><p style="grid-column:1/-1">上課時間：${esc(period(t))}（每節 40 分鐘，每次 ${num(t.h)} 節）</p></div>
-<table><colgroup><col style="width:7%"><col style="width:22%"><col style="width:17%"><col style="width:8%"><col><col style="width:18%"></colgroup>
-<thead><tr><th>次</th><th>日期</th><th>上課時間</th><th>節數</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="6">尚無上課日</td></tr>'}</tbody></table>
-<p class="tally">授課統計：預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u></u>節，共計<u></u>節。</p>
-<div class="sg"><span>講師簽章：</span><span>核對組長簽章：</span></div></div>`}).join('');
+  const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td>${fmt(rateOf(t))}</td><td></td><td>□是　□否</td></tr>`).join('');
+  return`<div class="pg roll sgn">${hd}
+<h1>${esc(signTtl)}</h1>
+<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:15%"><col style="width:13%"><col style="width:7%"><col style="width:9%"><col><col style="width:14%"></colgroup>
+<thead><tr><th>次</th><th>姓名</th><th>日期</th><th>上課時間</th><th>A<br>節數</th><th>B<br>單節鐘點費</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="8">尚無上課日</td></tr>'}
+<tr class="t"><td colspan="4">合計</td><td>${f.plan}</td><td colspan="3"></td></tr></tbody></table>
+<p class="ex"><b>授課統計：</b> 預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u class="ln"></u>節，共計<u class="ln"></u>節。（課程：${esc(t.course)}；每節 40 分鐘）</p>
+${sigRow}</div>`}).join('');
  const fs=I.ts.map(tInfo),tot=fs.reduce((a,f)=>a+f.amt,0),hrs=fs.reduce((a,f)=>a+f.act,0);
  const vs=I.ts.map((t,i)=>insOf(t,fs[i].amt)),sumk=k=>vs.reduce((a,v)=>a+v[k],0);
  const cols=['C',...K8,'L','M','N'];
  const body=I.ts.map((t,i)=>{const f=fs[i],v=vs[i];return`<tr><td>${esc(t.name)}</td><td>${f.act}</td><td>${fmt(rateOf(t))}</td>${cols.map(k=>`<td>${fmt(v[k])}</td>`).join('')}<td class="s">${num(t.minus)>0?`預定 ${f.plan} 節，扣除未上課 ${num(t.minus)} 節`:''}</td></tr>`}).join('');
  const pad=Math.max(0,8-I.ts.length);
- const roll=`<div class="pg roll"><p class="hd">預算科目：${esc(I.budget)}</p><p class="hd">簽證號：${I.visa?esc(I.visa):'<u></u>'}</p>
+ const roll=`<div class="pg roll">${hd}
 <h1>${esc(I.ttl||autoTtl())}</h1>
 <table><colgroup><col style="width:11%"><col style="width:5%"><col style="width:6.5%"><col style="width:7%">${'<col style="width:4.6%">'.repeat(8)}<col style="width:7%"><col style="width:7%"><col style="width:7%"><col></colgroup>
 <thead><tr><th rowspan="2">姓名</th><th rowspan="2">A<br>節數</th><th rowspan="2">B<br>單節鐘點費</th><th rowspan="2"><small>C = A × B</small>合計</th><th colspan="2">勞保費</th><th colspan="2">健保費</th><th colspan="2">勞工退休金</th><th colspan="2">補充保費</th><th rowspan="2">保費合計<br>L<small>=D+E+F+G<br>+H+I+J+K</small></th><th rowspan="2"><small>M = C+D+F+H+J</small>支付總額</th><th rowspan="2"><small>N = C-E-G-I-K</small>實發金額</th><th rowspan="2">備註</th></tr>
@@ -829,22 +836,19 @@ ${body}${('<tr>'+'<td></td>'.repeat(16)+'</tr>').repeat(pad)}
 <tr class="t"><td>合計</td><td>${hrs}</td><td></td>${cols.map(k=>`<td>${fmt(sumk(k))}</td>`).join('')}<td></td></tr>
 </tbody></table>
 <p class="ex"><b>說明：</b> 鐘點費合計＝節數×單節鐘點費；保費合計＝各項保費政府補助及自付合計； 支出總額＝鐘點費合計＋各項保費政府補助；實發金額＝鐘點費合計－各項保費自付。</p>
-<div class="sig">${['承辦人','主任','出納組長','會計主任','校長'].map(x=>`<span>${x}</span>`).join('')}</div></div>`;
+${sigRow}</div>`;
  $('ipaper').innerHTML=(sel!=='roll'?sign:'')+(sel!=='sign'?roll:'');
  pageSize(sel);
- const pw=sel==='sign'?794:1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
+ const pw=1123;$('ipaper').style.width=pw+'px';$('ipaper').dataset.w=pw;fit();
 }
 // 列印紙張方向：只印清冊時整份橫式；簽到單直式
 function pageSize(sel){
  let st=$('pageStyle');if(!st){st=document.createElement('style');st.id='pageStyle';document.head.appendChild(st)}
- st.textContent=mode==='int'&&sel==='roll'?'@media print{@page{size:A4 landscape;margin:10mm}}':'';
+ st.textContent=mode==='int'?'@media print{@page{size:A4 landscape;margin:10mm}}':'';
 }
-const namedPages=()=>{try{return CSS.supports('page','roll')}catch(e){return false}};
 function iPrintNow(){
  const go=()=>{try{window.print()}catch(err){}};
- if(I.sel==='all'&&!namedPages()){ // 不支援直橫混排的瀏覽器：分兩次列印
-  iPaper('sign');go();iPaper('roll');go();iPaper();
- }else go();
+ go();
 }
 function setMode(m){
  mode=m==='int'?'int':'ext';
