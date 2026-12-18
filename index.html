@@ -157,7 +157,7 @@ tr.bad input{border-color:var(--pink)}
 #ipaper .roll .ex{font-size:12.5px;margin-top:10px}
 #ipaper .pg.roll.port{width:794px;min-height:1123px;padding:40px 36px}
 #ipaper .sgn h1{font-size:21px;margin:10px 0 12px}
-#ipaper .sgn td{height:26px}
+#ipaper .sgn td{height:34px}
 #ipaper .sgn .sig{margin-top:40px;font-size:16px}
 #ipaper .roll .ex u.ln{display:inline-block;min-width:4em;text-decoration:none;border-bottom:1px solid #000;margin:0 4px}
 #ipaper .roll .sig{display:flex;justify-content:space-around;margin-top:42px;font-size:17px}
@@ -182,7 +182,7 @@ tr.bad input{border-color:var(--pink)}
  #ipaper .pg+.pg{break-before:page}
  #ipaper .pg.roll{width:auto;min-height:0;padding:0}
  #ipaper .roll td{height:24px}
- #ipaper .sgn td{height:24px}
+ #ipaper .sgn td{height:32px}
  #ipaper .pg.roll.port{width:auto;min-height:0;padding:0;page:port}
  #ipaper .pg.roll:not(.port){page:land}
  #ipaper th,#ipaper td{height:30px}
@@ -822,7 +822,7 @@ function iPaper(sel){
   const rows=f.d.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(roc(x.s))}</td><td>${esc(tt)}</td><td>${num(t.h)}</td><td>${fmt(rateOf(t))}</td><td></td><td>□是　□否</td></tr>`).join('');
   return`<div class="pg roll sgn port">${hd}
 <h1>${esc(signTtl)}</h1>
-<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:16%"><col style="width:15%"><col style="width:6%"><col style="width:11%"><col><col style="width:14%"></colgroup>
+<table><colgroup><col style="width:5%"><col style="width:10%"><col style="width:15%"><col style="width:13%"><col style="width:6%"><col style="width:10%"><col><col style="width:12%"></colgroup>
 <thead><tr><th>次</th><th>姓名</th><th>日期</th><th>上課時間</th><th>A<br>節數</th><th>B<br>單節鐘點費</th><th>講師簽名</th><th>是否上課</th></tr></thead><tbody>${rows||'<tr><td colspan="8">尚無上課日</td></tr>'}
 <tr class="t"><td colspan="4">合計</td><td>${f.plan}</td><td colspan="3"></td></tr></tbody></table>
 <p class="ex"><b>授課統計：</b> 預定授課 ${f.d.length} 次，共 ${f.plan} 節；扣除未上課節數<u class="ln"></u>節，共計<u class="ln"></u>節。（課程：${esc(t.course)}；每節 40 分鐘）</p>
